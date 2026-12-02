@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade — Remédios em Dia</title>
+<style>
+  body{font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1a1730;background:#fff;margin:0}
+  main{max-width:760px;margin:0 auto;padding:24px 20px 64px}
+  h1{font-size:1.8rem;line-height:1.2}
+  h2{font-size:1.25rem;margin-top:2rem}
+  table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem}
+  th,td{border:1px solid #c4c7d3;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#eff1f5}
+  .muted{color:#4d4a62;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Política de Privacidade — Remédios em Dia</h1>
+<p class="muted">Última atualização: 2 de dezembro de 2026</p>
+<p>Esta política explica quais dados o app <strong>Remédios em Dia</strong> trata, onde ficam guardados e quais são os seus direitos. Ela foi escrita para cumprir a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+
+<h2>1. Quem desenvolve o app</h2>
+<p>O app é desenvolvido por <strong>Daniel Benchimol Nicácio</strong>, como projeto de código aberto.</p>
+<p>Contato para dúvidas sobre esta política: <strong>[e-mail de contato]</strong></p>
+
+<h2>2. Resumo</h2>
+<ul>
+  <li>Os dados que você cadastra <strong>ficam somente no seu celular</strong>.</li>
+  <li>O app <strong>não tem conta, login nem servidor</strong>. O desenvolvedor <strong>não recebe nenhum dado</strong> de quem usa o app.</li>
+  <li>O app <strong>não envia dados pela internet</strong>. Ele não pede acesso à internet.</li>
+  <li>Não há anúncios, rastreamento, análise de uso nem relatório de falhas enviado a terceiros.</li>
+  <li>Um arquivo com os seus dados só sai do celular quando <strong>você</strong> toca em "Exportar dados" e escolhe para onde enviar.</li>
+</ul>
+
+<h2>3. Quais dados são tratados</h2>
+<p>Tudo o que você digita ou escolhe no app, por exemplo:</p>
+<ul>
+  <li><strong>Pessoas:</strong> nome, cor escolhida na tela e o vínculo com os remédios.</li>
+  <li><strong>Remédios:</strong> nome, concentração, tipo, quantidade por dose, horários, datas de início e de término, dias da semana, finalidade, médico que receitou, instruções, categoria e estoque.</li>
+  <li><strong>Doses:</strong> o registro de cada dose tomada, pulada ou adiada.</li>
+  <li><strong>Receitas:</strong> foto ou arquivo PDF da receita, se você anexar. É opcional.</li>
+  <li><strong>Configurações:</strong> formato e som do alarme e tema do aparelho.</li>
+</ul>
+<p>Como os dados dizem respeito à saúde, eles são <strong>dados pessoais sensíveis</strong> pela LGPD (art. 5º, II). Por isso o app guarda o mínimo necessário e protege as receitas, como descrito na seção 5.</p>
+<p>Os campos de médico, finalidade, categoria, instruções e receitas são <strong>opcionais</strong>.</p>
+
+<h2>4. Para que os dados são usados</h2>
+<p>Somente para o funcionamento do app: lembrar os horários, registrar as doses, avisar quando for preciso comprar, mostrar o histórico e permitir a troca de aparelho.</p>
+<p>Os dados <strong>não</strong> são usados para publicidade, perfil de consumo, análise de comportamento nem treinamento de sistemas de inteligência artificial.</p>
+
+<h2>5. Onde e como os dados são guardados</h2>
+<ul>
+  <li><strong>Banco de dados local:</strong> os cadastros e as doses ficam em um banco SQLite, dentro da área privada do app no seu celular.</li>
+  <li><strong>Receitas:</strong> cada receita é guardada como arquivo <strong>cifrado com AES-256-GCM</strong>. A chave fica no armazenamento seguro do Android (Keystore).</li>
+  <li><strong>Backup automático:</strong> o backup automático do Android está <strong>desligado</strong> para este app. Os dados não vão para a nuvem do Google por esse caminho.</li>
+  <li><strong>Fotos:</strong> a foto da câmera é reduzida e regravada sem metadados (como localização e data exata). A foto temporária da câmera é apagada depois de usada.</li>
+</ul>
+
+<h2>6. Compartilhamento</h2>
+<p>O app <strong>não compartilha</strong> dados com terceiros.</p>
+<p>A única saída de dados é a <strong>exportação</strong>, que você inicia. O arquivo de exportação:</p>
+<ul>
+  <li>contém os seus dados em formato JSON;</li>
+  <li>pode ser protegido com senha, com criptografia (PBKDF2-SHA256 e AES-256-GCM);</li>
+  <li><strong>só leva as receitas se você escolher isso</strong>, e nesse caso a senha é obrigatória;</li>
+  <li>é entregue ao aplicativo que você escolher pela tela de compartilhamento do Android. Depois disso, a guarda do arquivo é sua.</li>
+</ul>
+
+<h2>7. Permissões do aparelho</h2>
+<table>
+  <tr><th>Permissão</th><th>Para que serve</th></tr>
+  <tr><td>Notificações</td><td>Mostrar o alarme de cada dose</td></tr>
+  <tr><td>Alarmes exatos</td><td>Tocar na hora certa da dose</td></tr>
+  <tr><td>Tela cheia</td><td>Mostrar o alarme por cima da tela de bloqueio, quando você escolher esse formato</td></tr>
+  <tr><td>Vibração</td><td>Vibrar junto com o alarme</td></tr>
+  <tr><td>Inicialização do aparelho</td><td>Recriar os alarmes depois que o celular for reiniciado</td></tr>
+</table>
+<p>O app <strong>não pede</strong> acesso à internet, à galeria de fotos, aos contatos, à localização nem ao microfone. A câmera é usada pelo aplicativo de câmera do próprio Android, sem permissão adicional.</p>
+
+<h2>8. Por quanto tempo os dados ficam guardados</h2>
+<p>Até você apagar. Você pode:</p>
+<ul>
+  <li>excluir uma pessoa, um remédio ou uma receita;</li>
+  <li>usar <strong>Configurações → Apagar tudo</strong>, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;</li>
+  <li>desinstalar o app, o que remove os dados do aparelho.</li>
+</ul>
+
+<h2>9. Seus direitos (LGPD, art. 18)</h2>
+<ul>
+  <li><strong>Confirmar e acessar</strong> os dados: eles aparecem nas telas do app.</li>
+  <li><strong>Corrigir</strong> os dados: edite o cadastro.</li>
+  <li><strong>Anonimizar, bloquear ou eliminar</strong> dados: exclua o que quiser ou use "Apagar tudo".</li>
+  <li><strong>Portabilidade:</strong> exporte um arquivo com os seus dados.</li>
+  <li><strong>Informação sobre compartilhamento:</strong> esta política descreve as únicas saídas de dados.</li>
+  <li><strong>Revogar o consentimento:</strong> basta apagar os dados ou desinstalar o app.</li>
+</ul>
+<p>Como o desenvolvedor não recebe os seus dados, ele <strong>não consegue acessá-los nem apagá-los</strong>. Esses pedidos são feitos diretamente no app.</p>
+
+<h2>10. Uso pela família e dados de crianças</h2>
+<p>O app pode ser usado para cadastrar remédios de crianças e de outras pessoas da família. Quem faz esse cadastro é quem usa o app e deve ter a ciência e a autorização da pessoa ou do responsável. O app não é direcionado a crianças e não coleta dados de ninguém.</p>
+
+<h2>11. Base legal</h2>
+<p>Como o tratamento acontece no seu aparelho, para fins pessoais e sem finalidade econômica, a LGPD pode não se aplicar diretamente (art. 4º, I). Mesmo assim, o app segue os princípios da lei: finalidade, necessidade, segurança e transparência.</p>
+
+<h2>12. Segurança</h2>
+<p>Além da cifragem das receitas, o app não tem conta, não tem servidor e não tem acesso à internet, o que reduz a superfície de ataque. Nenhum sistema é totalmente seguro: proteja o seu celular com senha de tela e mantenha o Android atualizado. Se você exportar um arquivo, guarde-o com cuidado e apague as cópias que não precisar mais.</p>
+
+<h2>13. Alterações desta política</h2>
+<p>Se o app passar a tratar algum dado de forma diferente, esta política será atualizada e a data no topo mudará. Mudanças que envolvam envio de dados só acontecerão com nova versão do app e aviso claro dentro dele.</p>
+
+<h2>14. Limitações</h2>
+<p>Esta política descreve o funcionamento do app. Ela não é parecer jurídico. Em caso de dúvida sobre a sua situação específica, consulte um advogado.</p>
+</main>
+</body>
+</html>
