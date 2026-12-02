@@ -26,7 +26,7 @@ Pacote: `br.app.remedios.remedios_em_dia` · Versão: 1.0.0 (1) · Formato de en
 
 **Categoria:** Saúde e fitness
 
-**Contato:** https://github.com/dbnicacio/remedios-em-dia/issues
+**E-mail de contato:** contato@nicacio.eng.br
 
 **Política de privacidade (URL):** [preencher após publicar `docs/politica-de-privacidade.html`]
 

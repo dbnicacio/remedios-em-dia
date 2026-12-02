@@ -8,7 +8,7 @@ Esta política explica quais dados o app **Remédios em Dia** trata, onde ficam 
 
 O app é desenvolvido por **Daniel Benchimol Nicácio**, como projeto de código aberto.
 
-Contato para dúvidas sobre esta política: abra uma issue em https://github.com/dbnicacio/remedios-em-dia/issues (para assuntos privados, use a aba Security).
+Contato para dúvidas sobre esta política: contato@nicacio.eng.br
 
 ## 2. Resumo
 
