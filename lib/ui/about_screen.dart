@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../app_info.dart';
+import 'privacy_policy_screen.dart';
 import 'widgets.dart';
 
 /// Sobre o app: o que ele faz, o que acontece com os dados, a base legal da
@@ -109,6 +110,12 @@ class AboutScreen extends StatelessWidget {
               const _Text(
                 'Este app é distribuído sob a licença $appLicense. O texto completo está no '
                 'arquivo LICENSE do projeto.',
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+                ),
+                child: const Text('Política de privacidade completa'),
               ),
               const SizedBox(height: 8),
               OutlinedButton(

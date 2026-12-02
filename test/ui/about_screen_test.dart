@@ -31,6 +31,8 @@ void main() {
     expect(find.textContaining('Nenhum dado é enviado'), findsOneWidget);
     await reveal('Lei 13.709/2018');
     expect(find.textContaining('Lei 13.709/2018'), findsOneWidget);
+    await reveal('Política de privacidade completa');
+    expect(find.text('Política de privacidade completa'), findsOneWidget);
     await reveal('Licenças de terceiros');
     expect(find.text('Licenças de terceiros'), findsOneWidget);
   });
