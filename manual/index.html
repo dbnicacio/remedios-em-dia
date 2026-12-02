@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · Remédios em Dia</title>
+<style>
+  :root{--primary:#43269b;--soft:#e0dbf8;--on-soft:#24105f;--bg:#eff1f5;--sheet:#fff;--ink:#1a1730;--muted:#4d4a62;--line:#c4c7d3}
+  *{box-sizing:border-box}
+  body{margin:0;font:400 1.0625rem/1.65 'Atkinson Hyperlegible Next',system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+  @font-face{font-family:'Atkinson Hyperlegible Next';src:url(../prototipo/fonts/AtkinsonHyperlegibleNext-Regular.ttf) format('truetype');font-weight:400}
+  @font-face{font-family:'Atkinson Hyperlegible Next';src:url(../prototipo/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf) format('truetype');font-weight:600}
+  @font-face{font-family:'Atkinson Hyperlegible Next';src:url(../prototipo/fonts/AtkinsonHyperlegibleNext-Bold.ttf) format('truetype');font-weight:700}
+  a{color:var(--primary)}
+  :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+  .layout{max-width:1040px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:240px 1fr;gap:40px}
+  aside{position:sticky;top:0;align-self:start;padding:28px 0}
+  aside h2{font-size:1rem;margin:0 0 10px}
+  aside ol{padding:0;margin:0;list-style:none}
+  aside li{margin:0 0 8px}
+  aside a{text-decoration:none;font-size:.95rem}
+  main{padding:28px 0 64px;min-width:0}
+  h1{font-size:2.1rem;margin:0 0 6px}
+  .meta{color:var(--muted);margin:0 0 28px}
+  h2{font-size:1.5rem;margin:40px 0 10px;scroll-margin-top:16px}
+  h3{font-size:1.1rem;margin:22px 0 6px}
+  p,li{max-width:70ch}
+  ul,ol{padding-left:22px}
+  li{margin:4px 0}
+  .box{background:var(--sheet);border-radius:14px;padding:16px 18px;margin:18px 0;border-left:5px solid var(--primary)}
+  .box.warn{border-left-color:#8a4300;background:#fff7ee}
+  .box strong{display:block;margin-bottom:4px}
+  kbd,.btn-name{font-weight:700;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:0 6px;white-space:nowrap}
+  code{font-size:.95em}
+  .toc-mobile{display:none}
+  @media (max-width:820px){.layout{grid-template-columns:1fr;gap:0}aside{position:static;padding:20px 0 0}.toc-mobile{display:block}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside aria-label="Índice">
+  <h2>Manual</h2>
+  <ol>
+    <li><a href="#primeiros">Primeiros passos</a></li>
+    <li><a href="#hoje">Hoje: registrar doses</a></li>
+    <li><a href="#alarme">Alarme</a></li>
+    <li><a href="#remedios">Remédios</a></li>
+    <li><a href="#encerrados">Encerrados</a></li>
+    <li><a href="#receita">Receita</a></li>
+    <li><a href="#compras">Compras e estoque</a></li>
+    <li><a href="#historico">Histórico</a></li>
+    <li><a href="#familia">Família</a></li>
+    <li><a href="#configuracoes">Configurações</a></li>
+    <li><a href="#trocar">Trocar de celular</a></li>
+    <li><a href="#apagar">Apagar tudo</a></li>
+    <li><a href="#privacidade">Privacidade</a></li>
+    <li><a href="#problemas">Problemas comuns</a></li>
+  </ol>
+  <p style="margin-top:20px"><a href="../">← Início</a> · <a href="../prototipo/">Protótipo</a></p>
+</aside>
+
+<main>
+  <h1>Manual do Remédios em Dia</h1>
+  <p class="meta">Versão 1.0.0. Este manual descreve o app como ele funciona. Não indica remédio nem dose: siga sempre a receita e a orientação do médico.</p>
+
+  <h2 id="primeiros">1. Primeiros passos</h2>
+  <p>Ao abrir o app pela primeira vez, ele pede o nome de quem vai tomar os remédios. Comece por uma pessoa; depois você inclui o resto da família.</p>
+  <ol>
+    <li>Digite o nome e toque em <strong>Continuar</strong>.</li>
+    <li>Em <strong>Remédios</strong>, toque em <strong>Novo remédio</strong>.</li>
+    <li>Preencha o nome, a dose (quantas unidades tomar de cada vez) e os horários.</li>
+    <li>Toque em <strong>Salvar remédio</strong>. Antes de salvar, o app mostra um resumo para você conferir.</li>
+  </ol>
+  <p>Ao salvar o primeiro remédio, o app pede permissão para mostrar notificações. Sem ela, o alarme não aparece.</p>
+
+  <h2 id="hoje">2. Hoje: registrar doses</h2>
+  <p>A tela <strong>Hoje</strong> mostra as doses do dia, agrupadas por horário e pessoa. Para cada dose:</p>
+  <ul>
+    <li><strong>Tomei</strong>: registra a dose como tomada e desconta do estoque.</li>
+    <li><strong>Pular</strong>: registra a dose como pulada. O estoque não muda.</li>
+    <li><strong>Desfazer</strong>: volta o registro ao estado anterior. Serve para enganos.</li>
+  </ul>
+  <p>Quando várias doses da mesma pessoa caem no mesmo horário, aparece o botão <strong>Tomei os N</strong>, que registra todas de uma vez.</p>
+  <p>Use as setas no topo para ver o dia anterior ou o próximo. Os filtros <strong>Todos, Ana, João</strong> mostram só as doses de uma pessoa. Uma dose de hoje cujo horário já passou continua pendente até ser registrada.</p>
+
+  <h2 id="alarme">3. Alarme</h2>
+  <p>Na hora de cada dose, o celular toca. O alarme segue assim:</p>
+  <ul>
+    <li>Toca no horário da dose.</li>
+    <li>Se ninguém responder, toca de novo após <strong>10 minutos</strong> e depois após <strong>20 minutos</strong>.</li>
+    <li>Após 30 minutos sem resposta, fica um aviso silencioso na lista de notificações, para não perder o registro.</li>
+  </ul>
+  <p>Na notificação, você pode:</p>
+  <ul>
+    <li><strong>Tomei</strong>: registra sem abrir o app.</li>
+    <li><strong>Adiar 10 min</strong>: o alarme volta em 10 minutos.</li>
+    <li><strong>Pular</strong>: registra a dose como pulada.</li>
+  </ul>
+  <h3>Formato do alarme</h3>
+  <ul>
+    <li><strong>Tela cheia</strong>: ocupa a tela e toca até alguém responder. Aparece mesmo com o celular bloqueado. É o padrão.</li>
+    <li><strong>Notificação com som contínuo</strong>: aparece no alto da tela e toca até alguém responder.</li>
+    <li><strong>Notificação simples</strong>: aparece no alto da tela e toca uma vez.</li>
+  </ul>
+  <h3>Som</h3>
+  <p>Você escolhe entre sino, bipe, melodia ou só vibrar. Em <strong>Configurações</strong>, toque em <strong>Ouvir som</strong> para testar. O alarme usa o volume de alarme do celular: se o som estiver baixo, aumente o volume de alarme.</p>
+  <div class="box warn"><strong>Atenção</strong>Com “Notificação simples” ou “Só vibrar”, é fácil não perceber o alarme e perder a dose. Escolha isso só se fizer sentido para a pessoa.</div>
+
+  <h2 id="remedios">4. Remédios</h2>
+  <p>A tela <strong>Remédios</strong> lista os tratamentos em uso, agrupados por pessoa.</p>
+  <h3>Buscar e filtrar</h3>
+  <p>No topo, o campo de busca procura por nome, concentração, categoria, médico e finalidade, sem diferenciar maiúsculas ou acentos. Quando você tem seis remédios ou mais, aparecem também filtros por pessoa, categoria e situação (em uso, alarmes pausados, terminam em breve, comprar logo).</p>
+  <h3>Categoria</h3>
+  <p>A categoria é opcional e serve para organizar. O app traz categorias comuns, como analgésico, antibiótico, antidepressivo e anti-hipertensivo. Você também pode criar as suas: na escolha de categoria, toque em <strong>Gerenciar</strong> para renomear ou apagar as que você criou. Apagar uma categoria não apaga os remédios: eles ficam sem categoria.</p>
+  <h3>Campos opcionais</h3>
+  <ul>
+    <li><strong>Concentração</strong>: como está na embalagem, por exemplo 50 mg.</li>
+    <li><strong>Finalidade</strong>: para que serve, nas palavras da família.</li>
+    <li><strong>Médico que receitou</strong>.</li>
+    <li><strong>Instruções</strong>: aparecem no alarme, como “tomar depois do almoço”.</li>
+  </ul>
+  <h3>Datas do tratamento</h3>
+  <p>Informe a data de início. Se o tratamento tem prazo, informe a data final. Sem data final, o uso é contínuo. Quando a data final passa, o tratamento vai para <strong>Encerrados</strong> sozinho, no dia seguinte.</p>
+  <h3>Editar, pausar e excluir</h3>
+  <ul>
+    <li>Toque no remédio para editar. Mudanças de horário valem a partir do próximo minuto, e as doses passadas não mudam.</li>
+    <li><strong>Pausar alarmes</strong>: para os alarmes sem apagar o remédio. Retome quando quiser.</li>
+    <li><strong>Excluir</strong>: apaga o remédio, as doses registradas, o estoque e a receita. Para só parar os alarmes, use Pausar.</li>
+  </ul>
+
+  <h2 id="encerrados">5. Encerrados</h2>
+  <p>Quando um tratamento termina, ou quando você decide encerrá-lo, ele sai de Hoje, dos alarmes e das compras, e vai para <strong>Encerrados</strong>. Lá continuam o histórico e a receita.</p>
+  <ul>
+    <li><strong>Encerrar tratamento</strong>: no menu (⋮) do remédio, toque em <strong>Encerrar tratamento</strong> e confirme.</li>
+    <li><strong>Voltar para ativos</strong>: reativa o remédio.</li>
+    <li><strong>Usar de novo</strong>: copia o tratamento para um cadastro novo, para você conferir e salvar. Só use com orientação médica. A receita antiga não é copiada, o estoque começa vazio e as datas começam hoje, mantendo a duração que o tratamento teve.</li>
+  </ul>
+
+  <h2 id="receita">6. Receita</h2>
+  <p>Você pode anexar a foto ou o PDF da receita a um remédio. É opcional.</p>
+  <ul>
+    <li>Tire uma foto na hora ou escolha um arquivo (JPEG, PNG ou PDF), de até 20 MB.</li>
+    <li>Fotos são reduzidas para caber melhor no celular, sem perder a legibilidade do texto. Ao reduzir, a localização e outros dados da foto são removidos.</li>
+    <li>PDFs são guardados como estão.</li>
+    <li>Em <strong>Ver</strong>, você abre a receita. Em <strong>Tirar nova foto</strong> ou <strong>Trocar arquivo</strong>, substitui a receita. Em <strong>Remover</strong>, apaga.</li>
+  </ul>
+  <div class="box"><strong>Onde ficam as receitas</strong>Cada receita fica cifrada no celular (AES-256). A chave fica no armazenamento seguro do Android. Ela não aparece na galeria de fotos.</div>
+
+  <h2 id="compras">7. Compras e estoque</h2>
+  <p>Ao cadastrar um remédio, o app pede quantas unidades vêm em cada caixa e quantas você tem agora. A partir daí ele calcula até quando o estoque dura.</p>
+  <ul>
+    <li><strong>Comprar agora</strong>: remédios com estoque abaixo da antecedência escolhida.</li>
+    <li><strong>Com estoque</strong>: os demais, com a data em que acaba.</li>
+    <li><strong>Sem aviso de compra</strong>: remédios sem controle de estoque. Toque em <strong>Ativar aviso de compra</strong> para informar a caixa e a quantidade.</li>
+  </ul>
+  <p><strong>Registrar compra</strong> soma a compra ao estoque, pedindo quantas caixas você comprou. <strong>Ajustar estoque</strong> corrige o total quando você conta o que tem. Isso vale também para um tratamento que já começou.</p>
+  <p>Enquanto a compra não é registrada, o lembrete chega todo dia às 9h.</p>
+
+  <h2 id="historico">8. Histórico</h2>
+  <p>No topo de Hoje, o ícone de relógio abre o histórico dos últimos 30 dias, com as doses tomadas ou puladas. O histórico é só para consulta. Para corrigir uma dose de hoje, use a tela Hoje.</p>
+
+  <h2 id="familia">9. Família</h2>
+  <p>A aba <strong>Família</strong> mostra as pessoas cadastradas, com a quantidade de remédios em uso de cada uma. Em <strong>Adicionar pessoa</strong>, inclua mais alguém. Em <strong>Opções</strong>, edite o nome e a cor, ou exclua a pessoa. Excluir uma pessoa apaga também os remédios dela.</p>
+  <p>Nessa tela também fica o estado das permissões de alarme (notificações, horário exato e tela cheia). Se algum estiver como “Não permitido”, toque para corrigir.</p>
+
+  <h2 id="configuracoes">10. Configurações</h2>
+  <ul>
+    <li><strong>Formato do alarme</strong> e <strong>Som do alarme</strong>: valem para toda a família.</li>
+    <li><strong>Tema</strong>: igual ao celular, claro ou escuro.</li>
+    <li><strong>Sobre o app</strong>: versão, garantias sobre os dados, LGPD e licença.</li>
+  </ul>
+
+  <h2 id="trocar">11. Trocar de celular</h2>
+  <p>Você leva pessoas, remédios, histórico, estoque e configurações para o aparelho novo com um arquivo.</p>
+  <h3>No celular antigo</h3>
+  <ol>
+    <li>Toque em <strong>Configurações → Exportar dados</strong>.</li>
+    <li>Escolha se quer proteger o arquivo com senha. Use pelo menos 8 caracteres e anote a senha: o app não a guarda, e sem ela não há como abrir o arquivo.</li>
+    <li>Se tiver receitas anexadas, o app pergunta se elas vão junto. Levar as receitas exige senha, e o arquivo fica maior.</li>
+    <li>Escolha onde enviar o arquivo. Use um meio seguro e apague as cópias depois.</li>
+  </ol>
+  <h3>No celular novo</h3>
+  <ol>
+    <li>Instale o app, abra e toque em <strong>Configurações → Importar dados</strong>.</li>
+    <li>Escolha o arquivo. Se ele tiver senha, o app pede a senha.</li>
+    <li>Leia o resumo e confirme. Os dados deste celular são substituídos pelos do arquivo.</li>
+    <li>Depois, desligue os alarmes do celular antigo, para não tocarem nos dois aparelhos. Teste o alarme no novo.</li>
+  </ol>
+  <div class="box warn"><strong>Dados de saúde</strong>O arquivo contém informações de saúde. Quem tiver o arquivo sem senha consegue ler tudo. Não compartilhe e apague as cópias depois da troca.</div>
+
+  <h2 id="apagar">12. Apagar tudo</h2>
+  <p>Em <strong>Configurações → Apagar todos os dados</strong>, o app remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem. Não há como desfazer. Se quiser guardar uma cópia, exporte antes.</p>
+
+  <h2 id="privacidade">13. Privacidade</h2>
+  <p>Os dados ficam só no celular. O app não tem conta, não tem servidor e não pede acesso à internet. Um arquivo só sai do aparelho quando você exporta. A <a href="../politica-de-privacidade.html">política de privacidade</a> descreve tudo, incluindo os seus direitos pela LGPD.</p>
+
+  <h2 id="problemas">14. Problemas comuns</h2>
+  <h3>O alarme não toca</h3>
+  <ul>
+    <li>Confira se as <strong>notificações</strong> estão permitidas para o app (Configurações do Android → Apps → Remédios em Dia).</li>
+    <li>Confira em <strong>Família</strong> se <strong>Horário exato</strong> está permitido.</li>
+    <li>Confira o <strong>volume de alarme</strong> e se o modo <strong>Não perturbe</strong> não está ativo.</li>
+    <li>Em celulares Samsung, Xiaomi, Motorola e outros, a economia de bateria pode bloquear alarmes. Em Configurações do Android, deixe o app <strong>sem restrições de bateria</strong>.</li>
+  </ul>
+  <h3>O alarme não aparece com o celular bloqueado</h3>
+  <p>Verifique se a permissão de <strong>tela cheia</strong> está permitida na tela Família, e se o formato escolhido é <strong>Tela cheia</strong>. Os outros formatos aparecem no alto da tela, como notificação.</p>
+  <h3>Depois de reiniciar o celular</h3>
+  <p>Os alarmes voltam sozinhos quando o celular liga. Se não voltarem, abra o app uma vez.</p>
+  <h3>Forcei a parada do app</h3>
+  <p>Ao forçar a parada nas configurações do Android, o sistema cancela os alarmes. Eles voltam quando você abre o app de novo.</p>
+  <h3>Esqueci a senha do arquivo de troca</h3>
+  <p>Não há como recuperar. Exporte um arquivo novo, no celular que ainda tem os dados.</p>
+
+  <p style="margin-top:40px;color:var(--muted)">Dúvidas e erros: abra uma <a href="https://github.com/dbnicacio/remedios-em-dia/issues">issue no GitHub</a>. Vulnerabilidades: use a aba Security do repositório.</p>
+</main>
+</div>
+</body>
+</html>

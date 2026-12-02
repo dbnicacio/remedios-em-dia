@@ -3,115 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Política de Privacidade — Remédios em Dia</title>
+<meta name="description" content="Remédios em Dia: alarmes na hora de cada dose, registro de doses e aviso de compra para a família. Os dados ficam só no seu celular.">
+<meta name="theme-color" content="#43269b">
+<title>Remédios em Dia · alarmes e registro de doses para a família</title>
 <style>
-  body{font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1a1730;background:#fff;margin:0}
-  main{max-width:760px;margin:0 auto;padding:24px 20px 64px}
-  h1{font-size:1.8rem;line-height:1.2}
-  h2{font-size:1.25rem;margin-top:2rem}
-  table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.95rem}
-  th,td{border:1px solid #c4c7d3;padding:8px 10px;text-align:left;vertical-align:top}
-  th{background:#eff1f5}
-  .muted{color:#4d4a62;font-size:.95rem}
+  :root{--primary:#43269b;--on-primary:#fff;--soft:#e0dbf8;--on-soft:#24105f;--bg:#eff1f5;--sheet:#fff;--ink:#1a1730;--muted:#4d4a62;--line:#c4c7d3;--taken:#1d6847}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:400 1.0625rem/1.6 'Atkinson Hyperlegible Next',system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+  @font-face{font-family:'Atkinson Hyperlegible Next';src:url(prototipo/fonts/AtkinsonHyperlegibleNext-Regular.ttf) format('truetype');font-weight:400}
+  @font-face{font-family:'Atkinson Hyperlegible Next';src:url(prototipo/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf) format('truetype');font-weight:600}
+  @font-face{font-family:'Atkinson Hyperlegible Next';src:url(prototipo/fonts/AtkinsonHyperlegibleNext-Bold.ttf) format('truetype');font-weight:700}
+  a{color:var(--primary)}
+  :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.top{background:var(--sheet);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:1.125rem;text-decoration:none;color:var(--ink)}
+  nav.links{display:flex;gap:18px;flex-wrap:wrap}
+  nav.links a{text-decoration:none;font-weight:600;color:var(--primary)}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .hero h1{font-size:clamp(2rem,4.5vw,3rem);line-height:1.12;margin:0 0 16px;letter-spacing:-.01em}
+  .lead{font-size:1.2rem;color:var(--muted);margin:0 0 24px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;min-height:52px;padding:10px 22px;border-radius:14px;border:1px solid var(--primary);color:var(--primary);background:none;font-weight:700;text-decoration:none}
+  .btn.fill{background:var(--primary);color:var(--on-primary)}
+  .btn:hover{filter:brightness(1.08)}
+  .status{margin-top:18px;font-size:.95rem;color:var(--muted)}
+  .phone{justify-self:center;width:min(300px,80vw);border-radius:28px;background:#fff;padding:10px;box-shadow:0 18px 40px rgb(26 23 48/.18)}
+  .phone img{width:100%;border-radius:20px;display:block}
+  section{padding:48px 0}
+  section h2{font-size:1.75rem;margin:0 0 8px}
+  section > .wrap > p.sub{color:var(--muted);margin:0 0 28px;max-width:720px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--sheet);border-radius:18px;padding:20px}
+  .card h3{margin:0 0 6px;font-size:1.125rem}
+  .card p{margin:0;color:var(--muted)}
+  .privacy{background:var(--soft);color:var(--on-soft)}
+  .privacy .card{background:#fff;color:var(--ink)}
+  .privacy .card p{color:var(--muted)}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;align-items:start}
+  .shots figure{margin:0;text-align:center}
+  .shots img{width:100%;border-radius:16px;border:1px solid var(--line);background:#fff}
+  .shots figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
+  .steps{counter-reset:s;display:grid;gap:14px;padding:0;list-style:none}
+  .steps li{counter-increment:s;background:var(--sheet);border-radius:16px;padding:16px 16px 16px 64px;position:relative}
+  .steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:700}
+  .faq details{background:var(--sheet);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+  .faq summary{font-weight:700;cursor:pointer}
+  .faq p{color:var(--muted);margin:10px 0 0}
+  .notice{background:#fff4e3;border-radius:14px;padding:16px 18px;color:#4a2400;max-width:820px}
+  footer{padding:32px 0;color:var(--muted);font-size:.95rem;border-top:1px solid var(--line);background:var(--sheet)}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between}
+  @media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:36px}}
 </style>
 </head>
 <body>
-<main>
-<h1>Política de Privacidade — Remédios em Dia</h1>
-<p class="muted">Última atualização: 2 de dezembro de 2026</p>
-<p>Esta política explica quais dados o app <strong>Remédios em Dia</strong> trata, onde ficam guardados e quais são os seus direitos. Ela foi escrita para cumprir a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
 
-<h2>1. Quem desenvolve o app</h2>
-<p>O app é desenvolvido por <strong>Daniel Benchimol Nicácio</strong>, como projeto de código aberto.</p>
-<p>Contato para dúvidas sobre esta política: <a href="mailto:contato@nicacio.eng.br">contato@nicacio.eng.br</a>.</p>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Remédios em Dia</a>
+    <nav class="links" aria-label="Principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#privacidade">Privacidade</a>
+      <a href="manual/">Manual</a>
+      <a href="prototipo/">Protótipo</a>
+      <a href="https://github.com/dbnicacio/remedios-em-dia">Código</a>
+    </nav>
+  </div>
+</header>
 
-<h2>2. Resumo</h2>
-<ul>
-  <li>Os dados que você cadastra <strong>ficam somente no seu celular</strong>.</li>
-  <li>O app <strong>não tem conta, login nem servidor</strong>. O desenvolvedor <strong>não recebe nenhum dado</strong> de quem usa o app.</li>
-  <li>O app <strong>não envia dados pela internet</strong>. Ele não pede acesso à internet.</li>
-  <li>Não há anúncios, rastreamento, análise de uso nem relatório de falhas enviado a terceiros.</li>
-  <li>Um arquivo com os seus dados só sai do celular quando <strong>você</strong> toca em "Exportar dados" e escolhe para onde enviar.</li>
-</ul>
-
-<h2>3. Quais dados são tratados</h2>
-<p>Tudo o que você digita ou escolhe no app, por exemplo:</p>
-<ul>
-  <li><strong>Pessoas:</strong> nome, cor escolhida na tela e o vínculo com os remédios.</li>
-  <li><strong>Remédios:</strong> nome, concentração, tipo, quantidade por dose, horários, datas de início e de término, dias da semana, finalidade, médico que receitou, instruções, categoria e estoque.</li>
-  <li><strong>Doses:</strong> o registro de cada dose tomada, pulada ou adiada.</li>
-  <li><strong>Receitas:</strong> foto ou arquivo PDF da receita, se você anexar. É opcional.</li>
-  <li><strong>Configurações:</strong> formato e som do alarme e tema do aparelho.</li>
-</ul>
-<p>Como os dados dizem respeito à saúde, eles são <strong>dados pessoais sensíveis</strong> pela LGPD (art. 5º, II). Por isso o app guarda o mínimo necessário e protege as receitas, como descrito na seção 5.</p>
-<p>Os campos de médico, finalidade, categoria, instruções e receitas são <strong>opcionais</strong>.</p>
-
-<h2>4. Para que os dados são usados</h2>
-<p>Somente para o funcionamento do app: lembrar os horários, registrar as doses, avisar quando for preciso comprar, mostrar o histórico e permitir a troca de aparelho.</p>
-<p>Os dados <strong>não</strong> são usados para publicidade, perfil de consumo, análise de comportamento nem treinamento de sistemas de inteligência artificial.</p>
-
-<h2>5. Onde e como os dados são guardados</h2>
-<ul>
-  <li><strong>Banco de dados local:</strong> os cadastros e as doses ficam em um banco SQLite, dentro da área privada do app no seu celular.</li>
-  <li><strong>Receitas:</strong> cada receita é guardada como arquivo <strong>cifrado com AES-256-GCM</strong>. A chave fica no armazenamento seguro do Android (Keystore).</li>
-  <li><strong>Backup automático:</strong> o backup automático do Android está <strong>desligado</strong> para este app. Os dados não vão para a nuvem do Google por esse caminho.</li>
-  <li><strong>Fotos:</strong> a foto da câmera é reduzida e regravada sem metadados (como localização e data exata). A foto temporária da câmera é apagada depois de usada.</li>
-</ul>
-
-<h2>6. Compartilhamento</h2>
-<p>O app <strong>não compartilha</strong> dados com terceiros.</p>
-<p>A única saída de dados é a <strong>exportação</strong>, que você inicia. O arquivo de exportação:</p>
-<ul>
-  <li>contém os seus dados em formato JSON;</li>
-  <li>pode ser protegido com senha, com criptografia (PBKDF2-SHA256 e AES-256-GCM);</li>
-  <li><strong>só leva as receitas se você escolher isso</strong>, e nesse caso a senha é obrigatória;</li>
-  <li>é entregue ao aplicativo que você escolher pela tela de compartilhamento do Android. Depois disso, a guarda do arquivo é sua.</li>
-</ul>
-
-<h2>7. Permissões do aparelho</h2>
-<table>
-  <tr><th>Permissão</th><th>Para que serve</th></tr>
-  <tr><td>Notificações</td><td>Mostrar o alarme de cada dose</td></tr>
-  <tr><td>Alarmes exatos</td><td>Tocar na hora certa da dose</td></tr>
-  <tr><td>Tela cheia</td><td>Mostrar o alarme por cima da tela de bloqueio, quando você escolher esse formato</td></tr>
-  <tr><td>Vibração</td><td>Vibrar junto com o alarme</td></tr>
-  <tr><td>Inicialização do aparelho</td><td>Recriar os alarmes depois que o celular for reiniciado</td></tr>
-</table>
-<p>O app <strong>não pede</strong> acesso à internet, à galeria de fotos, aos contatos, à localização nem ao microfone. A câmera é usada pelo aplicativo de câmera do próprio Android, sem permissão adicional.</p>
-
-<h2>8. Por quanto tempo os dados ficam guardados</h2>
-<p>Até você apagar. Você pode:</p>
-<ul>
-  <li>excluir uma pessoa, um remédio ou uma receita;</li>
-  <li>usar <strong>Configurações → Apagar tudo</strong>, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;</li>
-  <li>desinstalar o app, o que remove os dados do aparelho.</li>
-</ul>
-
-<h2>9. Seus direitos (LGPD, art. 18)</h2>
-<ul>
-  <li><strong>Confirmar e acessar</strong> os dados: eles aparecem nas telas do app.</li>
-  <li><strong>Corrigir</strong> os dados: edite o cadastro.</li>
-  <li><strong>Anonimizar, bloquear ou eliminar</strong> dados: exclua o que quiser ou use "Apagar tudo".</li>
-  <li><strong>Portabilidade:</strong> exporte um arquivo com os seus dados.</li>
-  <li><strong>Informação sobre compartilhamento:</strong> esta política descreve as únicas saídas de dados.</li>
-  <li><strong>Revogar o consentimento:</strong> basta apagar os dados ou desinstalar o app.</li>
-</ul>
-<p>Como o desenvolvedor não recebe os seus dados, ele <strong>não consegue acessá-los nem apagá-los</strong>. Esses pedidos são feitos diretamente no app.</p>
-
-<h2>10. Uso pela família e dados de crianças</h2>
-<p>O app pode ser usado para cadastrar remédios de crianças e de outras pessoas da família. Quem faz esse cadastro é quem usa o app e deve ter a ciência e a autorização da pessoa ou do responsável. O app não é direcionado a crianças e não coleta dados de ninguém.</p>
-
-<h2>11. Base legal</h2>
-<p>Como o tratamento acontece no seu aparelho, para fins pessoais e sem finalidade econômica, a LGPD pode não se aplicar diretamente (art. 4º, I). Mesmo assim, o app segue os princípios da lei: finalidade, necessidade, segurança e transparência.</p>
-
-<h2>12. Segurança</h2>
-<p>Além da cifragem das receitas, o app não tem conta, não tem servidor e não tem acesso à internet, o que reduz a superfície de ataque. Nenhum sistema é totalmente seguro: proteja o seu celular com senha de tela e mantenha o Android atualizado. Se você exportar um arquivo, guarde-o com cuidado e apague as cópias que não precisar mais.</p>
-
-<h2>13. Alterações desta política</h2>
-<p>Se o app passar a tratar algum dado de forma diferente, esta política será atualizada e a data no topo mudará. Mudanças que envolvam envio de dados só acontecerão com nova versão do app e aviso claro dentro dele.</p>
-
-<h2>14. Limitações</h2>
-<p>Esta política descreve o funcionamento do app. Ela não é parecer jurídico. Em caso de dúvida sobre a sua situação específica, consulte um advogado.</p>
+<main id="inicio">
+  <div class="wrap hero">
+    <div>
+      <h1>Nenhuma dose esquecida, em toda a família.</h1>
+      <p class="lead">Alarmes na hora de cada remédio, registro de doses em um toque e aviso de compra antes de acabar. Tudo fica no seu celular: não há conta, não há servidor e nenhum dado é enviado.</p>
+      <div class="cta">
+        <a class="btn fill" href="prototipo/">Testar o protótipo</a>
+        <a class="btn" href="manual/">Ler o manual</a>
+      </div>
+      <p class="status">Em preparação para a Google Play. Enquanto isso, o código está aberto para quem quiser testar ou contribuir.</p>
+    </div>
+    <div class="phone">
+      <img src="img/hoje.png" alt="Tela Hoje do app, com as doses do dia por pessoa e botões Tomei e Pular">
+    </div>
+  </div>
 </main>
+
+<section id="recursos" aria-labelledby="recursos-titulo">
+  <div class="wrap">
+    <h2 id="recursos-titulo">Feito para quem cuida de mais de uma pessoa</h2>
+    <p class="sub">Pai, mãe, filho, avó: cada um com seus remédios, mas um lugar só para acompanhar.</p>
+    <div class="grid">
+      <div class="card"><h3>Alarme na hora certa</h3><p>Toca na hora de cada dose e repete depois de 10 e 20 minutos se ninguém responder. Funciona com o celular bloqueado e com o app fechado.</p></div>
+      <div class="card"><h3>Tomei, pulei ou adiei</h3><p>Registre direto pela notificação, sem abrir o app. Um toque desfaz o registro se você se enganou.</p></div>
+      <div class="card"><h3>Estoque e compra</h3><p>Diga quantas unidades vêm na caixa e quantas você tem. O app avisa com a antecedência que você escolher, todo dia às 9h, até a compra ser registrada.</p></div>
+      <div class="card"><h3>Remédios organizados</h3><p>Busque por nome, médico ou finalidade. Filtre por pessoa, categoria ou situação. Categorias como antibiótico e antidepressivo já vêm no app, e você pode criar as suas.</p></div>
+      <div class="card"><h3>Tratamentos encerrados</h3><p>Encerre um tratamento quando ele terminar. Ele sai dos alarmes e fica guardado com o histórico. Dá para usar de novo depois, com nova conferência.</p></div>
+      <div class="card"><h3>Receita anexada</h3><p>Guarde a foto ou o PDF da receita junto do remédio. Ela fica cifrada no celular e não aparece na galeria.</p></div>
+      <div class="card"><h3>Troca de celular</h3><p>Leve tudo para o aparelho novo com um arquivo protegido por senha. Você escolhe se as receitas vão junto.</p></div>
+      <div class="card"><h3>Tema claro ou escuro</h3><p>Acompanha o celular ou você escolhe. Textos legíveis, com a fonte Atkinson Hyperlegible Next.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="telas-titulo">
+  <div class="wrap">
+    <h2 id="telas-titulo">Por dentro do app</h2>
+    <p class="sub">Capturas de um aparelho de teste, com dados fictícios.</p>
+    <div class="shots">
+      <figure><img src="img/hoje.png" alt="Tela Hoje" loading="lazy"><figcaption>Hoje: doses do dia</figcaption></figure>
+      <figure><img src="img/remedios.png" alt="Tela Remédios com filtros" loading="lazy"><figcaption>Remédios, com busca e filtros</figcaption></figure>
+      <figure><img src="img/compras.png" alt="Tela Compras" loading="lazy"><figcaption>Compras e estoque</figcaption></figure>
+      <figure><img src="img/encerrados.png" alt="Tela Encerrados" loading="lazy"><figcaption>Tratamentos encerrados</figcaption></figure>
+      <figure><img src="img/familia.png" alt="Tela Família" loading="lazy"><figcaption>Família e alarmes</figcaption></figure>
+      <figure><img src="img/sobre.png" alt="Tela Sobre o app" loading="lazy"><figcaption>Sobre, privacidade e LGPD</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="privacidade" class="privacy" aria-labelledby="privacidade-titulo">
+  <div class="wrap">
+    <h2 id="privacidade-titulo">Seus dados não saem do celular</h2>
+    <p class="sub">Dados de saúde pedem cuidado. Por isso, o app foi feito para não precisar de nada além do seu aparelho.</p>
+    <div class="grid">
+      <div class="card"><h3>Só no celular</h3><p>Pessoas, remédios, doses e receitas ficam no armazenamento do aparelho. Não há conta, login nem servidor do app.</p></div>
+      <div class="card"><h3>Nenhum envio</h3><p>O app não pede acesso à internet. Não há anúncios, análise de uso nem relatório de falhas enviado a terceiros.</p></div>
+      <div class="card"><h3>Receitas cifradas</h3><p>Cada receita é guardada com AES-256. A chave fica no armazenamento seguro do Android.</p></div>
+      <div class="card"><h3>Você decide a saída</h3><p>Um arquivo só sai do celular quando você exporta, para trocar de aparelho. Ele pode ter senha.</p></div>
+    </div>
+    <p class="sub" style="margin-top:24px">Leia a <a href="politica-de-privacidade.html">política de privacidade</a>, com a parte da LGPD (Lei 13.709/2018).</p>
+  </div>
+</section>
+
+<section aria-labelledby="como-titulo">
+  <div class="wrap">
+    <h2 id="como-titulo">Como começar</h2>
+    <p class="sub">Poucos passos para o primeiro alarme.</p>
+    <ol class="steps">
+      <li>Cadastre quem vai tomar os remédios. Só o nome é obrigatório.</li>
+      <li>Adicione o remédio, com a dose e os horários. Categoria, receita e médico são opcionais.</li>
+      <li>Ligue o aviso de compra se quiser. Ele pede só o tamanho da caixa e quantas você tem.</li>
+      <li>Deixe o celular ligado e com as notificações permitidas. Na hora da dose, o alarme toca.</li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="faq-titulo">
+  <div class="wrap">
+    <h2 id="faq-titulo">Perguntas frequentes</h2>
+    <div class="faq" style="margin-top:20px">
+      <details><summary>O app indica qual remédio e qual dose tomar?</summary><p>Não. Ele lembra e registra o que você cadastrou. Siga sempre a receita e a orientação de quem prescreveu. Em qualquer problema, fale com o médico.</p></details>
+      <details><summary>Funciona sem internet?</summary><p>Sim. Tudo funciona no celular. O app não usa a internet.</p></details>
+      <details><summary>Meus dados vão para a nuvem?</summary><p>Não. O backup automático do Android está desligado para o app, e nada é enviado ao desenvolvedor.</p></details>
+      <details><summary>E se eu trocar de celular?</summary><p>Exporte um arquivo no celular antigo, com senha se quiser, e importe no novo. Os alarmes do celular antigo precisam ser desligados à mão.</p></details>
+      <details><summary>Posso usar em mais de um celular?</summary><p>Cada celular tem os seus dados. Para ter tudo em dois aparelhos, use exportar e importar. Não há sincronização automática.</p></details>
+      <details><summary>Como ajudar o projeto?</summary><p>Leia o <a href="https://github.com/dbnicacio/remedios-em-dia/blob/main/CONTRIBUTING.md">guia de contribuição</a>. Abra uma issue para relatar um erro ou sugerir melhorias. Vulnerabilidades: use a aba Security do repositório.</p></details>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="aviso-titulo">
+  <div class="wrap">
+    <div class="notice">
+      <h2 id="aviso-titulo" style="font-size:1.25rem;margin:0 0 6px">Aviso importante</h2>
+      <p style="margin:0">O Remédios em Dia ajuda a lembrar e a organizar. Não substitui o médico, o farmacêutico nem a receita.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Remédios em Dia · versão 1.0.0 · código aberto, licença MIT · criado por Daniel Benchimol Nicácio</span>
+    <span><a href="politica-de-privacidade.html">Privacidade</a> · <a href="manual/">Manual</a> · <a href="prototipo/">Protótipo</a> · <a href="https://github.com/dbnicacio/remedios-em-dia">GitHub</a> · <a href="https://github.com/dbnicacio/remedios-em-dia/blob/main/LICENSE">Licença</a></span>
+  </div>
+</footer>
 </body>
 </html>

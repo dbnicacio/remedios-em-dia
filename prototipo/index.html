@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#171624" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="data:,">
+<title>Protótipo: Remédios em Dia</title>
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/AtkinsonHyperlegibleNext-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/AtkinsonHyperlegibleNext-SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/AtkinsonHyperlegibleNext-Bold.ttf);font-weight:700;font-display:swap}
+:root{
+  --primary:#43269b;--on-primary:#fff;--primary-soft:#e0dbf8;--on-soft:#24105f;
+  --taken:#1d6847;--buy:#8a4300;--buy-soft:#ffdfc0;--error:#b3123f;
+  --bg:#eff1f5;--sheet:#fff;--foil:#dde1e9;--strip:#e3e7ee;--desk:#cfd5e0;
+  --ink:#1a1730;--muted:#4d4a62;--line:#737087;--hair:#c4c7d3;
+  --p0:#43269b;--p1:#0b6474;--p2:#a02b5f;--p3:#3f651b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --primary:#c6bcff;--on-primary:#270f70;--primary-soft:#46309a;--on-soft:#e9e4ff;
+  --taken:#8fd6b1;--buy:#ffb87a;--buy-soft:#653100;--error:#ffb2bf;
+  --bg:#171624;--sheet:#211f31;--foil:#3d3b50;--strip:#282639;--desk:#0f0e19;
+  --ink:#e9e7f3;--muted:#c5c2d6;--line:#928fa6;--hair:#494659;
+  --p0:#c6bcff;--p1:#86d2e3;--p2:#ffb0ce;--p3:#b3d88b;
+}}
+:root[data-theme=dark]{
+  --primary:#c6bcff;--on-primary:#270f70;--primary-soft:#46309a;--on-soft:#e9e4ff;
+  --taken:#8fd6b1;--buy:#ffb87a;--buy-soft:#653100;--error:#ffb2bf;
+  --bg:#171624;--sheet:#211f31;--foil:#3d3b50;--strip:#282639;--desk:#0f0e19;
+  --ink:#e9e7f3;--muted:#c5c2d6;--line:#928fa6;--hair:#494659;
+  --p0:#c6bcff;--p1:#86d2e3;--p2:#ffb0ce;--p3:#b3d88b;
+}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 1rem/1.4 Atkinson,sans-serif;
+  accent-color:var(--primary);caret-color:var(--primary);-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+::selection{background:var(--primary);color:var(--on-primary)}
+h1,h2,h3,p,dl,dd{margin:0;overflow-wrap:anywhere}
+.top h1{overflow-wrap:break-word}
+h1{font-size:1.5rem;line-height:1.2}h2{font-size:1.375rem;line-height:1.25}h3{font-size:1.125rem;font-weight:600}
+h1,h2,h3{text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:.875rem}.time{font-variant-numeric:tabular-nums}
+
+.desk{display:grid;min-height:100dvh}
+.guide{display:none}
+.phone{position:relative;min-width:0;height:100dvh;overflow:hidden;background:var(--bg);container-type:size}
+.app{display:flex;flex-direction:column;height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:calc(.75rem + env(safe-area-inset-top)) 1rem .5rem}
+main{flex:1;min-height:0;overflow:auto;padding:.25rem 1rem 1.5rem;overscroll-behavior:contain}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);
+  padding:.375rem .25rem calc(.5rem + env(safe-area-inset-bottom))}
+nav button{display:grid;justify-items:center;gap:.125rem;min-width:0;min-height:3.5rem;
+  padding:.25rem 0;border:0;border-radius:.75rem;background:none;font-size:.875rem}
+nav .ico{position:relative;display:grid;place-items:center;width:3.75rem;height:2rem;border-radius:1rem}
+nav [aria-current] .ico{background:var(--primary-soft);color:var(--on-soft)}
+nav [aria-current]{font-weight:700}
+.badge{position:absolute;top:-.125rem;left:calc(50% + .5rem);min-width:1.25rem;padding:0 .3rem;border-radius:1rem;
+  background:var(--error);color:var(--bg);font-size:.8125rem;font-weight:700;line-height:1.25rem}
+svg{flex:none}
+
+.btn{min-height:3rem;padding:.625rem 1.25rem;border:1px solid var(--line);border-radius:.75rem;background:none;
+  color:var(--primary);font-weight:600}
+.btn.fill{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.btn.text{border-color:transparent;padding-inline:.75rem}
+.btn.flush{margin-left:-.75rem}
+/* Mesmo tamanho para "Tomei" e "Tomado às": o cartão não se move após o toque. */
+.slot{display:grid;flex:none;place-content:center;width:6.5rem;max-width:100%;min-height:3rem;padding-inline:.25rem;text-align:center}
+.btn:hover{border-color:var(--primary)}.btn.fill:hover{filter:brightness(1.12)}
+.btn:active{filter:brightness(.9)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.stack>*+*{margin-top:.75rem}
+.sheet{padding:1rem;border-radius:1rem;background:var(--sheet)}
+.sheet+.sheet{margin-top:.75rem}
+.strip{background:var(--strip)}
+.strip .pockets{margin-top:1rem}
+.pockets{display:flex;flex-wrap:wrap;gap:.5rem}
+.group{margin-top:1.5rem}
+.group>.row{column-gap:.75rem;margin-bottom:.5rem}
+.group .time{font-size:1.5rem;font-weight:700}
+.person span{min-width:0;overflow-wrap:anywhere}
+.person{display:inline-flex;min-width:0;max-width:100%;align-items:center;gap:.25rem;color:var(--c);font-weight:600}
+.state{font-weight:600}.state.late{color:var(--error)}.state.done{color:var(--taken)}.state.later{color:var(--muted);font-weight:400}
+.status{font-size:1.125rem;font-weight:600}
+.note{padding:.75rem 1rem;border-radius:.75rem;background:var(--buy-soft)}
+.dose{display:flex;gap:.75rem;align-items:center}
+.dose+.dose{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--hair)}
+.dose .info{flex:1 1 7rem;min-width:0}
+.name{font-size:1.125rem}
+.dose .body{display:flex;flex:1;flex-wrap:wrap;gap:.5rem;align-items:center;min-width:0}
+.buy{color:var(--buy)}
+.heading{margin:1.25rem 0 .75rem}.heading:first-child{margin-top:.25rem}
+
+.pocket{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--s,3rem);height:var(--s,3rem);
+  border:1px solid var(--line);border-radius:50%;background:var(--foil);color:var(--c)}
+.pocket i{width:60%;height:60%;border-radius:50%;
+  background:linear-gradient(90deg,transparent 46%,var(--foil) 46% 54%,transparent 54%) center/100% 66% no-repeat,var(--c)}
+.pocket.capsule i{width:34%;height:70%;border-radius:99px;rotate:45deg;
+  background:linear-gradient(transparent 47%,var(--foil) 47% 53%,transparent 53%),var(--c)}
+.pocket svg{position:absolute;width:66%;height:66%;color:var(--taken)}
+.pocket.empty i{scale:0}
+.pocket.skip svg{color:var(--muted)}
+.pocket.pop i{animation:pop .24s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{scale:1}to{scale:0}}
+.blister{display:grid;grid-template-columns:repeat(10,minmax(0,1.625rem));gap:.375rem;margin-bottom:1rem}
+.blister .pocket{width:100%;height:auto;aspect-ratio:1}
+.blister .used{aspect-ratio:1;border:1.5px solid var(--hair);border-radius:50%}
+
+.over{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:var(--bg)}
+.over.notice{display:block;overflow:auto;padding:calc(.75rem + env(safe-area-inset-top)) .75rem .75rem;background:rgb(10 8 30/.5)}
+.banner{padding:1rem;border-radius:1rem;background:var(--bg)}
+.banner h1{font-size:1.25rem}
+.over form{display:flex;flex:1;flex-direction:column;min-height:0}
+.scroll{flex:1;min-height:0;overflow:auto;padding:.5rem 1rem 1.5rem;overscroll-behavior:contain}
+.actions{display:grid;gap:.75rem;padding:.75rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+/* No alarme, remédios e botões rolam juntos: os botões vêm sempre depois da lista. */
+.alarm{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain}
+.alarm .content{flex:1 0 auto;padding:calc(min(2.5rem,5cqh) + env(safe-area-inset-top)) min(1.5rem,6cqw) 1rem}
+.alarm .actions{flex:none;padding-inline:min(1.5rem,6cqw)}
+.alarm .clock{color:var(--primary);font-size:min(3.5rem,17cqw);font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.alarm h1{margin:.25rem 0;font-size:min(1.75rem,9cqw)}
+.alarm .list{margin-top:min(2rem,4cqh)}
+.alarm .dose{--s:min(4.5rem,18cqw)}
+.alarm .dose h2{font-size:min(1.375rem,9cqw)}
+.alarm .qty{font-size:1.125rem;font-weight:600}
+.alarm .dose .row{margin-top:.5rem}
+.alarm .main-action{min-height:4.5rem;font-size:1.375rem}
+
+.ask{position:absolute;inset:0;z-index:4;display:grid;align-items:end;overflow:auto;background:rgb(10 8 30/.62)}
+.ask .box{display:grid;gap:1rem;padding:1.5rem 1rem calc(1rem + env(safe-area-inset-bottom));border-radius:1rem 1rem 0 0;background:var(--bg)}
+.ask.page{align-items:stretch;background:var(--bg)}
+.ask.page .box{grid-template-rows:auto 1fr auto;border-radius:0;padding-top:calc(1.25rem + env(safe-area-inset-top))}
+.answers{display:grid;gap:.75rem}
+dl>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:0 1rem;padding:.625rem 0;border-top:1px solid var(--hair)}
+dt{color:var(--muted)}dd{font-weight:600}
+label{display:block;margin-bottom:.375rem;font-weight:600}
+legend{margin-bottom:.875rem;padding:0;font-size:1.375rem;font-weight:700}
+fieldset{min-width:0;margin:0;padding:0;border:0}
+fieldset+fieldset{margin-top:2.25rem}
+.confirm{display:flex;align-items:center;gap:.75rem;min-height:3rem;margin-bottom:0}
+.stock-head{margin-bottom:1.5rem}
+.options{padding-block:.25rem}
+.option{display:flex;align-items:center;gap:.75rem;min-height:3.5rem;margin:0;padding:.5rem 0}
+.option+.option{border-top:1px solid var(--hair)}
+.option .hint{display:block;margin-top:0;font-weight:400}
+.intro{margin:0 0 1.25rem}.listen{margin:.75rem 0 1.25rem}
+.note:empty,#transfer-message:empty{display:none}
+#alarm-warning{margin-bottom:1.25rem}
+.transfer{margin-top:2.25rem}
+.transfer .field+.field{margin-top:.75rem}
+.btn[aria-disabled=true]{opacity:.7;cursor:progress}
+ol{margin:0;padding-left:1.5rem}li+li{margin-top:.5rem}
+.tools{display:flex;align-items:center}.icon{display:grid;place-items:center;width:3rem;padding:0}
+.field+.field,.two+.field,.field+.two{margin-top:1.125rem}
+input:is([type=checkbox],[type=radio]){flex:none;width:1.5rem;height:1.5rem;margin:0}
+input:not([type=checkbox],[type=radio]),select{width:100%;min-width:0;min-height:3.25rem;padding:.625rem .875rem;border:1px solid var(--line);
+  border-radius:.75rem;background:var(--sheet)}
+[aria-invalid=true]{border-color:var(--error)!important}
+.err{margin-top:.375rem;color:var(--error)}
+.hint{margin-top:.375rem;color:var(--muted);font-size:.875rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:1.125rem .75rem}
+.two .field+.field{margin-top:0}
+.times{display:grid;gap:.5rem;margin-bottom:.5rem}
+.times .line{display:flex;flex-wrap:wrap;gap:.5rem}
+.times input{flex:1 1 8rem}
+.times:empty{display:none}
+.forecast{margin-top:1.25rem;font-weight:600}
+/* O aviso ocupa espaço próprio acima das abas e não cobre nenhum botão. */
+.toast{display:flex;flex:none;align-items:center;justify-content:space-between;gap:.5rem;min-height:4rem;margin:.5rem 1rem;
+  padding:.5rem .5rem .5rem 1rem;border-radius:.75rem;background:var(--ink);color:var(--bg)}
+.toast span{min-width:0;overflow-wrap:anywhere}
+.toast .btn{color:var(--bg);text-decoration:underline;text-underline-offset:.2em}
+
+/* Celular deitado: o alarme inteiro cabe na tela. */
+@container (max-height:30rem) and (min-width:30rem){
+  .alarm .content{padding-top:calc(.75rem + env(safe-area-inset-top));padding-bottom:.25rem}
+  .alarm .clock{font-size:2rem}.alarm h1{margin:0;font-size:1.375rem}
+  .alarm .list{margin-top:.75rem}.alarm .dose{--s:3rem}
+  .alarm .actions{grid-template-columns:2fr 1fr 1fr;align-items:center;padding-block:.5rem}
+  .alarm .actions>:only-child{grid-column:1/-1}
+  nav button{grid-auto-flow:column;align-items:center;justify-content:center;min-height:3rem}
+}
+/* Fonte muito grande em tela estreita. */
+@container (max-width:18rem){
+  main,.scroll{padding-inline:.5rem}
+  .top h1{font-size:min(1.5rem,10cqw)}
+  nav{grid-template-columns:1fr 1fr}
+  nav button{gap:0;min-height:48px;padding:.125rem 0}
+  nav .ico{height:28px}
+  .sheet{padding:.75rem}
+  .dose{flex-wrap:wrap}
+  .dose .body,.dose>.info{flex:1 1 100%}
+  .btn{padding-inline:.75rem;overflow-wrap:anywhere}
+  .btn.flush{margin-left:0;padding-inline:0}
+  .slot{width:100%}
+  .toast{flex-wrap:wrap}
+}
+@media (min-width:860px) and (min-height:560px){
+  .desk{grid-template-columns:minmax(18rem,25rem) 24.375rem;gap:5rem;place-content:center;align-items:center;padding:1.5rem}
+  .guide{display:block}
+  .guide-title{font-size:2rem;font-weight:700;line-height:1.2}
+  .guide p+p{margin-top:.75rem;max-width:40ch}
+  .guide .btn{display:block;width:100%;margin-top:.75rem;background:var(--sheet);text-align:left}
+  .guide .sims{margin-top:1.5rem}
+  .phone{height:min(52.75rem,calc(100dvh - 3rem));border-radius:2rem;outline:.5rem solid var(--ink)}
+  .sim-open{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="desk">
+  <section class="guide" aria-labelledby="guide-title">
+    <p class="guide-title" id="guide-title">Protótipo: Remédios em Dia</p>
+    <p>Navegue pelo celular e cadastre remédios. Use os botões abaixo para simular o que depende do tempo.</p>
+    <p class="muted">Os dados de exemplo são fictícios. Nada fica salvo ao fechar a página, e o alarme só toca na simulação.</p>
+    <div class="sims">
+      <button class="btn" data-act="alarm">Simular alarme</button>
+      <button class="btn" data-act="day">Avançar 1 dia com as doses tomadas</button>
+      <button class="btn" data-act="reset">Recomeçar a demonstração</button>
+    </div>
+  </section>
+
+  <div class="phone">
+    <div class="app" id="app">
+      <header class="top">
+        <h1 id="title" tabindex="-1">Hoje</h1>
+        <div class="tools"><button class="btn text sim-open" data-act="sims">Simular</button>
+        <button class="btn text icon" data-act="settings" aria-label="Configurações"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+      </header>
+      <main id="main"></main>
+      <div class="toast" id="toast" hidden><span id="toast-text"></span><button class="btn text" data-act="undo">Desfazer</button></div>
+      <nav id="nav" aria-label="Principal"></nav>
+    </div>
+    <div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="over-title" hidden></div>
+    <div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden></div>
+    <p class="sr" id="live" role="status"></p>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg = (path, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+const ICON = {
+  today: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+  meds: '<rect x="8" y="2.5" width="8" height="19" rx="4" transform="rotate(45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
+  shop: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+  family: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>', skip: '<path d="M6 12h12"/>'
+};
+const CATEGORIES = ['Analgésico', 'Antitérmico', 'Anti-inflamatório', 'Antibiótico', 'Antiviral', 'Antifúngico',
+  'Antialérgico', 'Anti-hipertensivo', 'Antidepressivo', 'Ansiolítico', 'Anticonvulsivante', 'Anticoagulante',
+  'Antidiabético', 'Para colesterol', 'Para tireoide', 'Protetor gástrico', 'Corticoide', 'Broncodilatador',
+  'Hormônio', 'Vitamina ou suplemento'];
+const TABS = [['today','Hoje'],['meds','Remédios'],['shop','Compras'],['family','Família']];
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DAYS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+let state, tab = 'today';
+let filters = {q: '', cat: ''};   // busca e categoria da tela Remédios
+let view = null;        // tela aberta por cima: 'form', 'sims', 'alarm', 'settings' ou 'history'
+let expanded = false;   // a notificação do alarme foi aberta em tela cheia
+let alarmSlot = null;   // horário e pessoa do alarme aberto
+let opener = null, askOpener = null, onYes = null;
+let undo = null, toastTimer, popped = null, cleanForm = '', timeId = 0, haveTouched = false;
+
+/* Quantidades são inteiros em centésimos (50 = 0,5), sem erro de arredondamento. */
+function reset() {
+  state = {
+    date: new Date(2026, 11, 1), now: '14:00', next: 4,
+    people: [{id:0,name:'Ana'},{id:1,name:'João'}],
+    meds: [
+      {id:1,person:0,name:'Remédio A',strength:'50 mg',unit:'comprimido',dose:100,times:['08:00','20:00'],pack:3000,stock:1900,lead:5,short:0,
+        doctor:'Dra. Helena (fictícia)',purpose:'Pressão alta',start:'2026-03-10',end:''},
+      {id:2,person:0,name:'Remédio B',strength:'20 mg',unit:'cápsula',dose:100,times:['14:00'],pack:2800,stock:2400,lead:5,short:0,
+        doctor:'Dr. Paulo (fictício)',purpose:'',start:'2026-11-27',end:'2026-12-10'},
+      {id:3,person:1,name:'Remédio C',strength:'25 mg',unit:'comprimido',dose:50,times:['13:30'],pack:2000,stock:200,lead:5,short:0,
+        doctor:'',purpose:'',start:'2025-08-15',end:''}
+    ],
+    records: {'1|08:00': {status:'taken', at:'08:05', used:100}},
+    snoozed: {},
+    history: ['2026-11-29', '2026-11-30'].flatMap((date, i) => [
+      {date, person:0, name:'Remédio A 50 mg', dose:100, unit:'comprimido', time:'08:00', status:'taken', at:'08:03'},
+      {date, person:1, name:'Remédio C 25 mg', dose:50, unit:'comprimido', time:'13:30', status:'taken', at:'13:42'},
+      {date, person:0, name:'Remédio B 20 mg', dose:100, unit:'cápsula', time:'14:00', status:'taken', at:'14:00'},
+      {date, person:0, name:'Remédio A 50 mg', dose:100, unit:'comprimido', time:'20:00', status: i ? 'taken' : 'skipped', at:'20:10'}
+    ]),
+    settings: {format:'full', sound:'bell', theme:'system'}
+  };
+}
+
+/* Formatação e datas */
+const person = id => state.people.find(p => p.id === id);
+const med = k => state.meds.find(m => m.id === +k.split('|')[0]);
+const slot = k => k.split('|')[1];
+const key = (m, t) => `${m.id}|${t}`;
+const color = id => `--c:var(--p${id % 4})`;
+const plain = m => `${m.name} ${m.strength}`.trim();
+const full = m => esc(plain(m));
+const num = n => (n / 100).toLocaleString('pt-BR', {maximumFractionDigits: 2});
+const amount = (n, unit) => `${n === 50 && unit === 'comprimido' ? '½' : num(n)} ${unit}${n > 0 && n < 200 ? '' : 's'}`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const daysBetween = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+const dayMonth = d => `${d.getDate()} de ${MONTHS[d.getMonth()]}${d.getFullYear() === state.date.getFullYear() ? '' : ` de ${d.getFullYear()}`}`;
+const relative = d => ['hoje', 'amanhã'][daysBetween(state.date, d)] ?? dayMonth(d);
+// Datas em texto AAAA-MM-DD: comparam em ordem e não mudam com o fuso.
+const iso = d => `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const br = s => s.split('-').reverse().join('/');
+const activeOn = (m, date) => iso(date) >= m.start && (!m.end || iso(date) <= m.end);
+const ended = m => m.archived || (!!m.end && iso(state.date) > m.end);
+const period = m => `${m.start > iso(state.date) ? 'Começa' : 'Início'} em ${br(m.start)}. ` +
+  (!m.end ? 'Uso contínuo' : `${ended(m) ? 'Terminou' : 'Termina'} em ${br(m.end)}`);
+const mins = t => t.split(':').reduce((h, m) => h * 60 + +m, 0);
+const clock = n => { n = Math.min(n, 1439); return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`; };
+const span = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}`;
+const personTag = id => `<span class="person" style="${color(id)}">${svg(ICON.person, 20)}<span>${esc(person(id).name)}</span></span>`;
+const statusText = r => `${r.status === 'taken' ? 'Tomado' : 'Pulado'} às ${r.at}`;
+
+/* part: fração do comprimido que resta, de 0 a 1. */
+function pocket(m, status, size, pop, part = 1) {
+  const mark = status ? svg(status === 'taken' ? ICON.check : ICON.skip) : '';
+  return `<span class="pocket ${m.unit === 'cápsula' ? 'capsule' : ''} ${status ? 'empty' : ''} ${status === 'skipped' ? 'skip' : ''} ${pop ? 'pop' : ''}" style="${color(m.person)}${size ? `;--s:${size}` : ''}" aria-hidden="true"><i${part < 1 ? ` style="clip-path:inset(0 ${Math.round((1 - part) * 100)}% 0 0)"` : ''}></i>${mark}</span>`;
+}
+
+/* Calcula, sem limite de dias, a última dose que o estoque cobre (last) e a
+   primeira que ele não cobre (out). Em tratamentos com fim, "missing" é quanto
+   falta para terminar. */
+function forecast(m, records = state.records) {
+  const perDay = m.dose * m.times.length, tomorrow = plus(state.date, 1);
+  const pending = activeOn(m, state.date) ? m.times.filter(t => !records[key(m, t)]) : [];
+  const start = fromIso(m.start), first = start > tomorrow ? start : tomorrow;
+  const days = m.end ? Math.max(0, daysBetween(first, fromIso(m.end)) + 1) : Infinity;
+  const missing = m.end ? Math.max(0, pending.length * m.dose + days * perDay - m.stock) : 0;
+  let left = m.stock, last = null;
+  const result = (date, time) => {
+    const until = daysBetween(state.date, date);
+    return {out: {date, time}, last, missing, until, remind: plus(date, -m.lead), buy: until <= m.lead};
+  };
+  for (const t of pending) {
+    if (left < m.dose) return result(state.date, t);
+    left -= m.dose;
+    last = {date: state.date, time: t};
+  }
+  const whole = Math.floor(left / perDay);
+  if (whole >= days) return {covered: true, until: Infinity, buy: false};
+  if (whole > 36500) return {far: true, until: Infinity, buy: false};
+  const extra = Math.floor((left - whole * perDay) / m.dose), date = plus(first, whole);
+  if (extra) last = {date, time: m.times[extra - 1]};
+  else if (whole) last = {date: plus(date, -1), time: m.times.at(-1)};
+  return result(date, m.times[extra]);
+}
+
+function coverage(m, f) {
+  if (f.covered) return `Dá até o fim do tratamento, em ${dayMonth(fromIso(m.end))}`;
+  if (f.far) return 'Dura mais de 100 anos';
+  if (!f.last) return `Falta para a próxima dose: ${relative(f.out.date)}, às ${f.out.time}`;
+  return iso(f.last.date) === iso(f.out.date)
+    ? `Dá até ${relative(f.last.date)}, às ${f.last.time}. Falta a partir das ${f.out.time}`
+    : `Dá até ${relative(f.last.date)}. Falta a partir de ${relative(f.out.date)}`;
+}
+function missingText(m, f) {
+  if (!f.missing) return '';
+  const boxes = Math.ceil(f.missing / m.pack);
+  return `Para terminar o tratamento, ${f.missing < 200 ? 'falta' : 'faltam'} ${amount(f.missing, m.unit)} (${boxes} ${boxes === 1 ? 'caixa' : 'caixas'}).`;
+}
+const remindText = f => !f.out ? '' : f.buy ? 'Já é hora de comprar mais.' : `O aviso chega em ${dayMonth(f.remind)}.`;
+
+function groups() {
+  const map = new Map();
+  for (const m of state.meds.filter(x => !x.archived)) for (const t of m.times) {
+    if (!activeOn(m, state.date) || state.records[key(m, t)]?.status === 'before') continue;
+    const id = `${t}|${m.person}`;
+    if (!map.has(id)) map.set(id, {id, t, person: m.person, meds: []});
+    map.get(id).meds.push(m);
+  }
+  return [...map.values()].sort((a, b) => a.t.localeCompare(b.t) || a.person - b.person);
+}
+const pendingIn = g => g.meds.filter(m => !state.records[key(m, g.t)]);
+const ringsAt = g => state.snoozed[g.id] ?? g.t;
+
+function groupLabel(g) {
+  if (!pendingIn(g).length) return ['done', 'Registrado'];
+  const late = mins(state.now) - mins(g.t);
+  const snoozed = state.snoozed[g.id] > state.now ? `. Adiado até ${state.snoozed[g.id]}` : '';
+  return late > 0 ? ['late', `Atrasado ${span(late)}${snoozed}`] : late === 0 ? ['', `Agora${snoozed}`] : ['later', `Daqui a ${span(-late)}`];
+}
+
+const views = {
+  today() {
+    const list = groups(), all = list.flatMap(g => g.meds.map(m => [m, g.t]));
+    const count = s => all.filter(([m, t]) => state.records[key(m, t)]?.status === s).length;
+    const skipped = count('skipped');
+    return `<section class="sheet strip"><p class="muted">${DAYS[state.date.getDay()]}, ${dayMonth(state.date)}, ${state.now}</p>
+      <h2>${!all.length ? 'Nenhuma dose hoje' : `${count('taken')} de ${all.length} ${all.length === 1 ? 'dose tomada' : 'doses tomadas'}${skipped ? `, ${skipped} ${skipped === 1 ? 'pulada' : 'puladas'}` : ''}`}</h2>
+      ${all.length ? `<div class="pockets">${all.map(([m, t]) => pocket(m, state.records[key(m, t)]?.status, '2.25rem', popped === key(m, t))).join('')}</div>` : ''}
+      <button class="btn text flush" data-act="history">Ver histórico</button></section>` +
+      list.map(g => {
+        const [kind, label] = groupLabel(g), future = g.t > state.now;
+        return `<section class="group"><div class="row"><h2 class="time">${g.t}</h2>${personTag(g.person)}<span class="state ${kind}">${label}</span></div>
+        <div class="sheet">${g.meds.map(m => {
+          const k = key(m, g.t), r = state.records[k], of = `${full(m)}, ${g.t}`;
+          // "Tomado" ocupa o lugar de "Tomei", sem ação: um segundo toque ali não desfaz nada.
+          return `<div class="dose">${pocket(m, r?.status, '', popped === k)}<div class="body"><div class="info"><h3>${full(m)}</h3><p>${amount(m.dose, m.unit)}</p>
+            ${r ? `<button class="btn text flush" data-act="unrecord" data-k="${k}" aria-label="Desfazer registro de ${of}">Desfazer</button>`
+                : `<button class="btn text flush" data-act="skip" data-k="${k}" aria-label="Pular ${of}">Pular</button>`}</div>
+          ${r ? `<p class="slot state ${r.status === 'taken' ? 'done' : 'muted'}">${statusText(r)}</p>`
+              : `<button class="btn slot ${future ? '' : 'fill'}" data-act="take" data-k="${k}" aria-label="Tomei ${of}">Tomei</button>`}</div></div>`;
+        }).join('')}</div></section>`;
+      }).join('');
+  },
+  meds() {
+    const q = filters.q.trim().toLowerCase();
+    const current = state.meds.filter(m => !m.archived);
+    const hit = m => (!q || [m.name, m.strength, m.category, m.doctor, m.purpose].join(' ').toLowerCase().includes(q))
+      && (!filters.cat || m.category === filters.cat);
+    const shown = current.filter(hit);
+    const categories = [...new Set(current.map(m => m.category).filter(Boolean))].sort();
+    const rows = list => list.map(m => `<div class="dose">${pocket(m)}<div class="info"><h3 tabindex="-1" data-item="med-${m.id}">${full(m)}</h3><p>${amount(m.dose, m.unit)}, às ${m.times.join(', ')}</p>
+        <p class="muted">${period(m)}</p>${m.purpose ? `<p class="muted">Finalidade: ${esc(m.purpose)}</p>` : ''}${m.doctor ? `<p class="muted">Receitado por ${esc(m.doctor)}</p>` : ''}
+        ${m.category ? `<p><span class="tag">${esc(m.category)}</span></p>` : ''}
+        <p class="row">${m.receipt ? `<button class="btn text flush" data-act="view-receipt" data-id="${m.id}" aria-label="Ver receita de ${full(m)}">Ver receita anexada</button>` : ''}
+        <button class="btn text flush" data-act="archive" data-id="${m.id}" aria-label="Encerrar tratamento de ${full(m)}">Encerrar tratamento</button></p></div></div>`).join('');
+    const people = state.people.map(p => {
+      const list = shown.filter(m => m.person === p.id);
+      return list.length ? `<h2 class="heading">${personTag(p.id)}</h2><div class="sheet">${rows(list)}</div>` : '';
+    }).join('');
+    const ended = state.meds.filter(m => m.archived);
+    const endedRows = ended.map(m => `<div class="dose">${pocket(m)}<div class="info"><h3>${full(m)}</h3><p>${amount(m.dose, m.unit)}, às ${m.times.join(', ')}</p>
+        <p class="muted">${esc(person(m.person).name)}, ${period(m)}</p>${m.category ? `<p><span class="tag">${esc(m.category)}</span></p>` : ''}
+        <p class="row"><button class="btn" data-act="reuse" data-id="${m.id}" aria-label="Usar ${full(m)} de novo">Usar de novo</button>
+        <button class="btn text" data-act="unarchive" data-id="${m.id}" aria-label="Voltar ${full(m)} para ativos">Voltar para ativos</button></p></div></div>`).join('');
+    return `<div class="stack">
+        <div class="field"><label for="q">Buscar remédio</label><input id="q" type="search" autocomplete="off" value="${esc(filters.q)}" placeholder="Nome, médico ou finalidade"></div>
+        ${categories.length ? `<div class="field"><label for="cat">Categoria</label><select id="cat" name="cat"><option value="">Todas</option>${categories.map(c => `<option ${c === filters.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>` : ''}
+      </div>
+      ${current.length && !shown.length ? '<p class="muted">Nenhum remédio com esses filtros.</p>' : ''}${people}
+      <p class="heading"><button class="btn fill" data-act="new-med">Novo remédio</button></p>
+      <p class="muted">O app ajuda a lembrar. Não indica remédio nem dose: siga a receita e a orientação do médico.</p>
+      ${ended.length ? `<h2 class="heading">Encerrados</h2><p class="muted">Tratamentos que terminaram ou foram encerrados. Usar de novo só com orientação médica. A receita antiga não é copiada.</p><div class="sheet">${endedRows}</div>` : ''}
+    `;
+  },
+  shop() {
+    const list = state.meds.filter(m => !m.archived).map(m => ({m, f: forecast(m)})).sort((a, b) => a.f.until === b.f.until ? 0 : a.f.until - b.f.until);
+    const card = ({m, f}) => {
+      const done = ended(m), cells = Math.ceil(m.stock / 100), total = m.pack / 100, part = (m.stock % 100) / 100;
+      const blister = !done && Number.isInteger(total) && total <= 60 && m.stock <= m.pack
+        ? `<div class="blister" aria-hidden="true">${Array.from({length: total}, (_, i) => i < total - cells ? '<span class="used"></span>' : pocket(m, null, '', false, i === total - cells && part ? part : 1)).join('')}</div>` : '';
+      const missing = done ? '' : missingText(m, f);
+      return `<section class="sheet stack"><div><h3 tabindex="-1" data-item="stock-${m.id}">${full(m)}</h3>${personTag(m.person)}</div>
+        ${m.short && !done ? `<p class="note">${m.short === 1 ? 'Uma dose foi registrada' : `${m.short} doses foram registradas`} sem estoque suficiente. Conte o que você tem e ajuste o estoque.</p>` : ''}
+        <div><p class="status ${f.buy ? 'buy' : ''}">${done ? 'Tratamento terminou' : coverage(m, f)}</p>
+        <p>Estoque: ${amount(m.stock, m.unit)}${f.out && !f.buy ? `. Aviso em ${dayMonth(f.remind)}` : ''}</p>${missing ? `<p>${missing}</p>` : ''}</div>${blister}
+        ${done ? '' : `<div class="row"><button class="btn ${f.buy ? 'fill' : ''}" data-act="buy" data-id="${m.id}" aria-label="Registrar compra de ${full(m)}">Registrar compra</button>
+        <button class="btn text" data-act="adjust" data-id="${m.id}" aria-label="Ajustar estoque de ${full(m)}">Ajustar estoque</button></div>`}</section>`;
+    };
+    const block = (title, items) => items.length ? `<h2 class="heading">${title}</h2>${items.map(card).join('')}` : '';
+    const open = list.filter(x => !ended(x.m));
+    return block('Comprar agora', open.filter(x => x.f.buy)) + block('Com estoque', open.filter(x => !x.f.buy)) +
+      block('Tratamentos encerrados', list.filter(x => ended(x.m)));
+  },
+  family() {
+    return `<div class="sheet">${state.people.map(p => {
+      const n = state.meds.filter(m => m.person === p.id && !m.archived).length;
+      return `<div class="dose"><div class="info"><h2 class="name" tabindex="-1" data-item="person-${p.id}">${personTag(p.id)}</h2><p>${n ? `${n} ${n === 1 ? 'remédio' : 'remédios'}` : 'Nenhum remédio'}</p></div></div>`;
+    }).join('')}</div>
+    <p class="heading"><button class="btn fill" data-act="new-person">Adicionar pessoa</button></p>`;
+  }
+};
+
+function render() {
+  applyTheme();
+  $('#title').textContent = TABS.find(t => t[0] === tab)[1];
+  $('#main').innerHTML = views[tab]();
+  const n = state.meds.filter(m => !m.archived && forecast(m).buy).length;
+  $('#nav').innerHTML = TABS.map(([id, label]) => `<button data-act="tab" data-tab="${id}" ${id === tab ? 'aria-current="page"' : ''}${id === 'shop' && n ? ` aria-label="Compras, ${n} para comprar"` : ''}><span class="ico">${svg(ICON[id])}${id === 'shop' && n ? `<span class="badge">${n}</span>` : ''}</span><span>${label}</span></button>`).join('');
+  if (view === 'alarm') drawAlarm();
+  popped = null;
+}
+function go(id) { tab = id; render(); $('#main').scrollTop = 0; }
+const focusOn = selector => ($(selector) ?? $('#title')).focus();
+
+/* Avisos. A região #live fica sempre na página para o leitor de tela. */
+function say(text) { $('#live').textContent = ''; requestAnimationFrame(() => { $('#live').textContent = text; }); }
+function toast(text, onUndo) {
+  clearTimeout(toastTimer);
+  undo = onUndo ?? null;
+  $('#toast').hidden = false;
+  $('#toast-text').textContent = text;
+  $('#toast button').hidden = !undo;
+  say(text);
+  toastTimer = setTimeout(expireToast, 8000);
+}
+function expireToast() {
+  // Enquanto o foco estiver em "Desfazer", o aviso continua na tela.
+  if ($('#toast').contains(document.activeElement)) toastTimer = setTimeout(expireToast, 2000);
+  else hideToast();
+}
+function hideToast() { clearTimeout(toastTimer); $('#toast').hidden = true; undo = null; }
+
+/* Registro de doses */
+function record(keys, status) {
+  const before = structuredClone(state), done = [];
+  let short = false;
+  for (const k of keys) {
+    if (state.records[k]) continue;
+    const m = med(k);
+    // Só a dose tomada sai do estoque.
+    const used = status === 'taken' ? Math.min(m.stock, m.dose) : 0;
+    m.stock -= used;
+    if (status === 'taken' && used < m.dose) { m.short++; short = true; }
+    state.records[k] = {status, at: state.now, used};
+    done.push(m);
+  }
+  popped = keys[0];
+  const word = status === 'taken' ? 'tomada' : 'pulada';
+  const text = (done.length === 1 ? `${plain(done[0])}: dose ${word}` : `${done.length} doses ${word}s`) +
+    (short ? '. O estoque não era suficiente. Confira em Compras.' : '');
+  return {text, undo: () => { state = before; }};
+}
+function recordToday(k, status) {
+  const run = () => {
+    const r = record([k], status);
+    render();
+    toast(r.text, r.undo);
+    $(`[data-act="unrecord"][data-k="${k}"]`)?.focus({preventScroll: true});
+  };
+  const wait = mins(slot(k)) - mins(state.now);
+  if (wait <= 0) return run();
+  ask({
+    title: status === 'taken' ? 'Registrar antes da hora?' : 'Pular antes da hora?',
+    body: `<p>${full(med(k))} é às ${slot(k)}. ${wait < 120 && wait >= 60 || wait === 1 ? 'Falta' : 'Faltam'} ${span(wait)}.</p><p>Se você continuar, o alarme das ${slot(k)} não tocará para esta dose.</p>`,
+    yes: status === 'taken' ? 'Sim, já tomei' : 'Pular dose', run
+  });
+}
+function askUnrecord(k) {
+  const m = med(k), r = state.records[k];
+  ask({
+    title: 'Desfazer o registro?',
+    body: `<p>${full(m)}, das ${slot(k)}, voltará a ficar pendente.</p>${r.status === 'taken' ? '<p>Se você já tomou esta dose, não tome de novo. Mantenha o registro.</p>' : ''}`,
+    yes: 'Desfazer registro', no: 'Manter registro',
+    run() {
+      m.stock += r.used;
+      if (r.status === 'taken' && r.used < m.dose) m.short--;
+      delete state.records[k];
+      hideToast();
+      render();
+      say(`${plain(m)}: registro desfeito`);
+      focusOn(view === 'alarm' ? `#over [data-k="${k}"]` : `#main [data-act="take"][data-k="${k}"]`);
+    }
+  });
+}
+
+/* Telas por cima do app */
+function setInert() {
+  const asking = !$('#ask').hidden, over = !$('#over').hidden;
+  $('#app').inert = $('.guide').inert = asking || over;
+  $('#over').inert = asking;
+}
+function open(kind, html, focus = 'h1') {
+  if ($('#over').hidden) opener = document.activeElement;
+  hideToast();
+  view = kind;
+  $('#over').className = 'over';
+  $('#over').innerHTML = html;
+  $('#over').hidden = false;
+  setInert();
+  $('#over').querySelector(focus)?.focus({preventScroll: true});
+  cleanForm = formState();
+}
+function close() {
+  stopSound();
+  view = alarmSlot = null;
+  expanded = false;
+  $('#over').hidden = true;
+  $('#over').innerHTML = '';
+  setInert();
+  (opener?.isConnected ? opener : $('#title')).focus({preventScroll: true});
+}
+function ask({title, body, yes, no = 'Cancelar', run, full: page = false}) {
+  askOpener = document.activeElement;
+  onYes = run;
+  $('#ask').className = page ? 'ask page' : 'ask';
+  $('#ask').innerHTML = `<div class="box"><h1 id="ask-title" tabindex="-1">${title}</h1><div class="stack" id="ask-body">${body}</div>
+    <div class="answers"><button class="btn fill" data-act="yes">${yes}</button>${no ? `<button class="btn" data-act="no">${no}</button>` : ''}</div></div>`;
+  $('#ask').hidden = false;
+  setInert();
+  // O foco começa no texto, e não no botão que confirma.
+  $('#ask-title').focus({preventScroll: true});
+}
+function closeAsk(back = true) {
+  $('#ask').hidden = true;
+  $('#ask').innerHTML = '';
+  setInert();
+  if (back) (askOpener?.isConnected ? askOpener : $('#title')).focus({preventScroll: true});
+}
+function formState() {
+  const form = $('#over form');
+  return form ? JSON.stringify([[...new FormData(form)], [...form.querySelectorAll('input')].map(i => i.validity.badInput)]) : '';
+}
+const dirty = () => view === 'form' && formState() !== cleanForm;
+
+/* Cancelar, Esc e Voltar passam por aqui. */
+function dismiss() {
+  // Um aviso com um só botão continua o fluxo ao ser fechado.
+  if (!$('#ask').hidden) $('#ask [data-act="no"]') ? closeAsk() : actions.yes();
+  else if (view === 'alarm') snooze();
+  else if (dirty()) ask({title: 'Descartar o que você preencheu?', body: '<p>As informações desta tela não serão salvas.</p>', yes: 'Descartar', no: 'Continuar preenchendo', run: close});
+  else if (view) close();
+  else if (tab !== 'today') { go('today'); focusOn('[data-tab="today"]'); }
+  else return false;
+  return true;
+}
+
+/* Formulários */
+const formPage = (title, fields, action, id, extra = '') => `<header class="top"><h1 id="over-title" tabindex="-1">${title}</h1><button class="btn text" data-act="dismiss">Cancelar</button></header>
+  <form id="${id}" novalidate ${extra}><div class="scroll">${fields}</div><div class="actions"><button class="btn fill">${action}</button></div></form>`;
+const control = (id, label, html, hint = '') => `<div class="field"><label for="${id}">${label}</label>${html}${hint ? `<p class="hint" id="${id}-hint">${hint}</p>` : ''}<p class="err" id="${id}-err" hidden></p></div>`;
+const described = (id, hint) => `id="${id}" name="${id}" aria-describedby="${hint ? `${id}-hint ` : ''}${id}-err"`;
+const field = (id, label, attrs = '', hint = '') => control(id, label, `<input ${described(id, hint)} autocomplete="off" ${attrs}>`, hint);
+const select = (id, label, options) => control(id, label, `<select ${described(id)}>${options}</select>`);
+const decimal = 'inputmode="decimal"';
+const limits = () => ({min: `${state.date.getFullYear() - 100}-01-01`, max: `${state.date.getFullYear() + 100}-12-31`});
+
+function medForm(copyFrom = null) {
+  haveTouched = false;
+  const {min, max} = limits(), range = `type="date" min="${min}" max="${max}"`;
+  const one = state.people.length === 1;
+  open('form', formPage('Novo remédio', `
+    <fieldset><legend>Remédio</legend>
+      ${select('person', 'Para quem', (one ? '' : '<option value="">Escolha a pessoa</option>') + state.people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(''))}
+      ${field('name', 'Nome do remédio', 'maxlength="60"')}
+      <div class="field two">
+        ${select('unit', 'Tipo', '<option value="comprimido">Comprimido</option><option value="cápsula">Cápsula</option>')}
+        ${field('strength', 'Concentração (opcional)', 'maxlength="30"', 'Exemplo: 50 mg')}
+      </div>
+    </fieldset>
+    <fieldset><legend>Horários</legend>
+      ${field('dose', '<span data-units></span> por vez', `${decimal} value="1"`, 'Quantas unidades tomar em cada horário, e não os mg. Exemplo: 1 ou 0,5')}
+      <div class="field"><div class="times" id="times"></div><button type="button" class="btn" id="add-time" data-act="add-time" aria-describedby="times-err">Adicionar horário</button><p class="err" id="times-err" hidden></p></div>
+    </fieldset>
+    <fieldset><legend>Categoria e receita</legend>
+      ${select('category', 'Categoria (opcional)', '<option value="">Sem categoria</option>' + CATEGORIES.map(c => `<option>${c}</option>`).join(''))}
+      <p class="note" id="atb-note" hidden>Antibiótico: tome até o fim do tratamento, nos horários certos, mesmo se melhorar antes. Qualquer problema, fale com o médico.</p>
+      <div class="field"><label for="receipt">Receita (opcional)</label><input type="file" id="receipt" name="receipt" accept="image/*,application/pdf" aria-describedby="receipt-hint"><p class="hint" id="receipt-hint">Foto ou PDF, até 20 MB. Fica só neste celular.</p><p id="receipt-status" class="muted"></p></div>
+    </fieldset>
+    <fieldset><legend>Tratamento</legend>
+      <div class="two">
+        ${field('start', 'Início', `${range} value="${iso(state.date)}"`)}
+        ${select('duration', 'Duração', '<option value="always">Uso contínuo</option><option value="until">Com data final</option>')}
+      </div>
+      <div class="field" id="end-box" hidden>${field('end', 'Fim', range, 'Último dia em que o remédio será tomado.')}</div>
+      ${field('purpose', 'Finalidade (opcional)', 'maxlength="80"', 'Exemplo: pressão alta')}
+      ${field('doctor', 'Médico que receitou (opcional)', 'maxlength="60"')}
+    </fieldset>
+    <fieldset><legend>Estoque</legend>
+      ${field('pack', 'Unidades por caixa', `${decimal} value="30"`)}
+      ${field('have', 'Quantas unidades você tem agora', `${decimal} value="30"`, 'Some todas as caixas. Se uma já está aberta, conte só o que sobrou.')}
+      ${field('lead', 'Avisar quantos dias antes de faltar', 'inputmode="numeric" value="5"')}
+      <p class="forecast" id="preview"></p>
+    </fieldset>`, 'Revisar remédio', 'med-form'), one ? '#name' : '#person');
+  addTime('08:00');
+  unitLabels();
+  cleanForm = formState();
+  wireReceipt();
+  if (copyFrom) fillCopy(copyFrom);
+}
+let pendingReceipt = null;
+const MAX_RECEIPT = 20 * 1024 * 1024;
+function wireReceipt() {
+  pendingReceipt = null;
+  $('#category').addEventListener('change', () => { $('#atb-note').hidden = $('#category').value !== 'Antibiótico'; });
+  $('#receipt').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file && file.size > MAX_RECEIPT) {
+      e.target.value = '';
+      pendingReceipt = null;
+      toast('O arquivo passa de 20 MB. Escolha outro, menor.');
+    } else {
+      pendingReceipt = file ? {name: file.name, type: file.type, url: URL.createObjectURL(file)} : null;
+    }
+    receiptStatus();
+  });
+}
+function receiptStatus() {
+  $('#receipt-status').innerHTML = pendingReceipt
+    ? `Anexada: ${esc(pendingReceipt.name)} <button type="button" class="btn text" data-act="drop-receipt">Remover</button>` : '';
+}
+/* Usar de novo: copia nome, dose, horários e detalhes. Não copia a receita; o estoque começa vazio. */
+function fillCopy(src) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set('name', src.name); set('strength', src.strength); set('unit', src.unit); set('category', src.category);
+  set('doctor', src.doctor); set('purpose', src.purpose); set('lead', src.lead);
+  set('dose', String(src.dose / 100).replace('.', ',')); set('pack', String(src.pack / 100).replace('.', ','));
+  set('start', iso(state.date));
+  if (src.end) {
+    const days = Math.round((new Date(src.end) - new Date(src.start)) / 86400000);
+    set('end', iso(plus(state.date, days)));
+    set('duration', 'until');
+    document.getElementById('duration').dispatchEvent(new Event('change'));
+  }
+  $('#times').innerHTML = '';
+  src.times.forEach(t => addTime(t));
+  $('#atb-note').hidden = src.category !== 'Antibiótico';
+  $('#med-form .scroll').insertAdjacentHTML('afterbegin', `<p class="note">Copiado de ${full(src)}. Confira dose e horários com a receita nova antes de salvar.</p>`);
+  preview();
+}
+function unitLabels() { $('[data-units]').textContent = `${cap($('#unit').value)}s`; }
+function addTime(value = '') {
+  const id = `time-${++timeId}`;
+  $('#times').insertAdjacentHTML('beforeend', `<div class="time-row"><div class="line"><input type="time" id="${id}" name="time" aria-describedby="${id}-err" value="${value}"><button type="button" class="btn text" data-act="del-time">Remover</button></div><p class="err" id="${id}-err" hidden></p></div>`);
+  labelTimes();
+  preview();
+  return id;
+}
+function labelTimes() {
+  document.querySelectorAll('.time-row').forEach((row, i) => {
+    row.querySelector('input').setAttribute('aria-label', `Horário ${i + 1}`);
+    row.querySelector('button').setAttribute('aria-label', `Remover horário ${i + 1}`);
+  });
+}
+/* Devolve centésimos, ou NaN se o texto não for um número válido. */
+const parse = v => /^\d{1,5}([.,]\d{1,2})?$/.test(v.trim()) ? Math.round(+v.trim().replace(',', '.') * 100) : NaN;
+const bad = n => !(n > 0);
+const POSITIVE = 'Digite um número maior que zero.';
+
+function readMed() {
+  const f = new FormData($('#med-form')), text = id => f.get(id).trim(), until = f.get('duration') === 'until';
+  return {
+    person: f.get('person') === '' ? null : +f.get('person'), name: text('name'), strength: text('strength'), unit: f.get('unit'),
+    dose: parse(f.get('dose')), times: f.getAll('time').filter(Boolean).sort(),
+    pack: parse(f.get('pack')), stock: parse(f.get('have')), lead: /^\d{1,3}$/.test(text('lead')) ? +text('lead') : NaN,
+    doctor: text('doctor'), purpose: text('purpose'), category: f.get('category') || '', receipt: pendingReceipt, archived: false, start: f.get('start'), until, end: until ? f.get('end') : ''
+  };
+}
+function medErrors(m) {
+  const {min, max} = limits(), odd = d => d < min || d > max, seen = new Set(), times = {};
+  for (const input of document.querySelectorAll('#times input')) {
+    times[input.id] = !input.value ? 'Complete ou remova este horário.' : seen.has(input.value) ? 'Este horário está repetido. Altere ou remova.' : '';
+    seen.add(input.value);
+  }
+  // Na ordem da tela: o foco vai para o primeiro erro.
+  return {
+    person: m.person === null ? 'Escolha para quem é o remédio.' : '',
+    name: m.name ? '' : 'Digite o nome do remédio.',
+    dose: bad(m.dose) ? POSITIVE : '',
+    ...times, times: seen.size ? '' : 'Adicione pelo menos um horário.',
+    start: !m.start ? 'Informe a data de início.' : odd(m.start) ? 'Confira o ano de início.' : '',
+    end: !m.until ? '' : !m.end ? 'Informe a data do fim ou escolha Uso contínuo.'
+      : odd(m.end) ? 'Confira o ano do fim.'
+      : m.start && m.end < m.start ? 'O fim não pode ser antes do início.'
+      : m.end < iso(state.date) ? 'Esta data já passou. Informe hoje ou uma data futura.' : '',
+    pack: bad(m.pack) ? POSITIVE : '',
+    have: m.stock >= 0 ? '' : 'Digite zero ou um número maior.',
+    lead: m.lead >= 1 && m.lead <= 60 ? '' : 'Digite um número inteiro de 1 a 60.'
+  };
+}
+const pastToday = m => activeOn(m, state.date) ? m.times.filter(t => t < state.now) : [];
+/* Previsão de um remédio ainda não salvo. Horários que já passaram hoje não contam. */
+function draftForecast(m) {
+  const draft = {...m, id: 'new'};
+  return forecast(draft, Object.fromEntries(pastToday(m).map(t => [key(draft, t), true])));
+}
+const forecastText = (m, f) => [`${coverage(m, f)}.`, missingText(m, f), remindText(f)].filter(Boolean).join(' ');
+
+function preview() {
+  if ($('#med-form')) {
+    const m = readMed(), {person: _, name: __, ...rest} = medErrors(m);
+    $('#preview').textContent = Object.values(rest).some(Boolean) ? '' : forecastText(m, draftForecast(m));
+  } else if ($('#buy-form')) {
+    const form = $('#buy-form'), m = med(form.dataset.id), {total, pack} = readBuy(form);
+    $('#preview').textContent = bad(total) ? '' :
+      `Estoque: ${num(m.stock)} + ${num(total)} = ${amount(m.stock + total, m.unit)}. ${forecastText(m, forecast({...m, stock: m.stock + total, pack}))}`;
+  }
+}
+
+function showErrors(map) {
+  let first;
+  for (const [id, message] of Object.entries(map)) {
+    const box = $(`#${id}-err`), input = id === 'times' ? $('#add-time') : $(`#${id}`);
+    box.textContent = message;
+    box.hidden = !message;
+    if (input.matches('input,select')) input.setAttribute('aria-invalid', !!message);
+    if (message) first ??= input;
+  }
+  first?.focus();
+  return !first;
+}
+function clearError(id) {
+  const box = $(`#${id}-err`);
+  if (!box) return;
+  box.hidden = true;
+  box.textContent = '';
+  $(`#${id}`)?.removeAttribute('aria-invalid');
+}
+
+/* Resumo antes de salvar. Os alertas pedem conferência, sem impor limites médicos. */
+function review(m) {
+  const f = draftForecast(m), past = pastToday(m), doubts = [];
+  if (m.dose > 300) doubts.push(`${amount(m.dose, m.unit)} por vez é uma quantidade incomum. Confira se você não digitou os mg.`);
+  if (m.unit === 'cápsula' && m.dose % 100) doubts.push('A dose tem uma cápsula incompleta. Confira na receita ou com o farmacêutico.');
+  const same = v => v.trim().replace(/\s+/g, ' ').toLowerCase();
+  const twin = state.meds.find(x => x.person === m.person && !ended(x) && same(plain(x)) === same(plain(m)));
+  const rows = [
+    ['Para quem', person(m.person).name], ['Remédio', plain(m)], ['Cada dose', amount(m.dose, m.unit)], ['Horários', m.times.join(', ')],
+    ['Total por dia', amount(m.dose * m.times.length, m.unit)], ['Tratamento', period(m)],
+    ['Categoria', m.category], ['Receita', m.receipt ? m.receipt.name : ''], ['Finalidade', m.purpose], ['Receitado por', m.doctor], ['Estoque', `${amount(m.stock, m.unit)}. ${forecastText(m, f)}`]
+  ];
+  ask({
+    full: true, title: 'Confira antes de salvar', yes: 'Salvar remédio', no: 'Voltar e corrigir',
+    body: `${doubts.length ? `<div class="note stack">${doubts.map(d => `<p>${d}</p>`).join('')}
+        <label class="confirm" for="sure"><input type="checkbox" id="sure" aria-describedby="sure-err"><span>Conferi a dose na receita</span></label><p class="err" id="sure-err" hidden></p></div>` : ''}
+      ${twin ? `<p class="note">${esc(person(m.person).name)} já tem ${full(twin)}, às ${twin.times.join(', ')}. Confira se não é o mesmo remédio.</p>` : ''}
+      <dl>${rows.filter(r => r[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+      ${past.length ? `<p>Para hoje, ${past.length === 1 ? `o horário ${past[0]} já passou e não entra` : `os horários ${past.join(', ')} já passaram e não entram`} na lista.</p>` : ''}`,
+    run() {
+      const {until, ...data} = m, saved = {...data, id: state.next++, short: 0};
+      state.meds.push(saved);
+      for (const t of past) state.records[key(saved, t)] = {status: 'before'};
+      close();
+      go('meds');
+      focusOn(`[data-item="med-${saved.id}"]`);
+      toast(`${plain(saved)} salvo para ${person(saved.person).name}`);
+    }
+  });
+}
+
+function readBuy(form) {
+  const packs = parse(form.elements.packs.value), pack = parse(form.elements.pack.value);
+  return {packs, pack, total: Math.round(packs * pack / 100)};
+}
+const stockHead = m => `<div class="stock-head"><h2>${full(m)}</h2>${personTag(m.person)}<p>Estoque atual: ${amount(m.stock, m.unit)}</p></div>`;
+function buyForm(id) {
+  const m = med(id);
+  open('form', formPage('Registrar compra', `${stockHead(m)}
+    ${field('packs', 'Caixas compradas', `${decimal} value="1"`)}${field('pack', 'Unidades por caixa', `${decimal} value="${num(m.pack).replace(/\./g, '')}"`)}
+    <p class="forecast" id="preview"></p>`, 'Registrar compra', 'buy-form', `data-id="${id}"`), '#packs');
+  preview();
+}
+function adjustForm(id) {
+  const m = med(id);
+  open('form', formPage('Ajustar estoque', `${stockHead(m)}
+    ${field('have', `Quantas unidades você tem agora`, `${decimal} value="${num(m.stock).replace(/\./g, '')}"`, 'O número digitado substitui o estoque atual.')}`,
+    'Salvar estoque', 'adjust-form', `data-id="${id}"`), '#have');
+}
+/* Salva uma mudança de estoque que pode ser desfeita. */
+function saveStock(m, change, text) {
+  const before = structuredClone(state);
+  Object.assign(m, change, {short: 0});
+  close();
+  go('shop');
+  focusOn(`[data-item="stock-${m.id}"]`);
+  toast(text, () => { state = before; });
+}
+
+/* Alarme */
+function alarm() {
+  const due = groups().filter(g => pendingIn(g).length).sort((a, b) => ringsAt(a).localeCompare(ringsAt(b)));
+  if (!due.length) {
+    const text = 'Não há doses pendentes hoje. Avance 1 dia.';
+    if (view !== 'sims') return toast(text);
+    $('#sim-message').textContent = text;
+    return say(text);
+  }
+  const g = due[0];
+  if (ringsAt(g) > state.now) state.now = ringsAt(g);
+  delete state.snoozed[g.id];
+  alarmSlot = g.id;
+  expanded = false;
+  open('alarm', '', 'h1');
+  render();
+  playSound(state.settings.sound, state.settings.format !== 'simple');
+  $('#over-title').focus({preventScroll: true});
+}
+function drawAlarm() {
+  const g = groups().find(x => x.id === alarmSlot), left = pendingIn(g), several = g.meds.length > 1;
+  const late = mins(state.now) - mins(g.t), keys = left.map(m => key(m, g.t)).join(',');
+  const notice = state.settings.format !== 'full' && !expanded;
+  $('#over').className = notice ? 'over notice' : 'over';
+  if (notice) {
+    $('#over').innerHTML = `<div class="banner stack"><h1 id="over-title" tabindex="-1">${esc(person(g.person).name)}, hora do remédio (${g.t})</h1>
+      ${late > 0 ? `<p class="state late">Atrasado ${span(late)}</p>` : ''}
+      <div>${left.map(m => `<p><strong>${full(m)}</strong>: ${amount(m.dose, m.unit)}</p>`).join('')}</div>
+      <div class="row"><button class="btn fill" data-act="alarm-take" data-k="${keys}">${left.length > 1 ? `Tomei todos (${left.length})` : `Tomei`}</button>
+      <button class="btn" data-act="snooze">Adiar 10 min</button><button class="btn text" data-act="expand">Abrir</button></div></div>`;
+    return;
+  }
+  const scroll = $('#over .alarm')?.scrollTop ?? 0;
+  $('#over').innerHTML = `<div class="alarm"><div class="content"><p class="clock time">${g.t}</p><h1 id="over-title" tabindex="-1">${esc(person(g.person).name)}, hora do remédio</h1>
+    ${late > 0 ? `<p class="state late">Atrasado ${span(late)}</p>` : ''}
+    <div class="list">${g.meds.map(m => {
+      const k = key(m, g.t), r = state.records[k];
+      return `<div class="dose">${pocket(m, r?.status, '', popped === k)}<div class="info"><h2>${full(m)}</h2><p class="qty">${amount(m.dose, m.unit)}</p>
+        ${!several ? '' : r ? `<div class="row"><p class="slot state ${r.status === 'taken' ? 'done' : 'muted'}">${statusText(r)}</p><button class="btn text" data-act="unrecord" data-k="${k}" aria-label="Desfazer registro de ${full(m)}">Desfazer</button></div>`
+          : `<div class="row"><button class="btn slot ${left.length === 1 ? 'fill' : ''}" data-act="alarm-take" data-k="${k}" aria-label="Tomei ${full(m)}">Tomei</button><button class="btn text" data-act="alarm-skip" data-k="${k}" aria-label="Pular ${full(m)}">Pular</button></div>`}</div></div>`;
+    }).join('')}</div></div>
+    <div class="actions">${several && left.length === 1 ? '' : `<button class="btn fill main-action" data-act="alarm-take" data-k="${keys}">${several ? `Tomei todos (${left.length})` : 'Tomei'}</button>`}
+    <button class="btn" data-act="snooze">Adiar 10 min</button>
+    ${several && left.length === 1 ? '' : `<button class="btn text" data-act="alarm-skip" data-k="${keys}">${several ? `Pular os ${left.length}` : 'Pular dose'}</button>`}</div></div>`;
+  $('#over .alarm').scrollTop = scroll;
+}
+function answerAlarm(keys, status) {
+  // Quem responde já percebeu o alarme, mesmo que ainda falte um remédio.
+  stopSound();
+  const g = groups().find(x => x.id === alarmSlot), r = record(keys, status);
+  if (pendingIn(g).length) {
+    render();
+    say(r.text);
+    return $(`#over [data-act="unrecord"][data-k="${keys[0]}"]`)?.focus({preventScroll: true});
+  }
+  close();
+  go('today');
+  toast(r.text, r.undo);
+  focusOn('#title');
+}
+function snooze() {
+  const until = clock(mins(state.now) + 10);
+  state.snoozed[alarmSlot] = until;
+  close();
+  go('today');
+  toast(`Alarme adiado até ${until}`);
+  focusOn('#title');
+}
+
+/* Sons criados no navegador. No app, seriam os sons de alarme do Android. */
+const SOUNDS = {
+  bell: {label: 'Sino', wave: 'sine', length: 2, notes: [[880, 0, .9], [660, .5, 1.3]]},
+  beep: {label: 'Bipe', wave: 'square', length: 1.4, notes: [[1000, 0, .15], [1000, .25, .15], [1000, .5, .15]]},
+  melody: {label: 'Melodia', wave: 'triangle', length: 2.4, notes: [[523, 0, .4], [659, .35, .4], [784, .7, .4], [1047, 1.05, .9]]},
+  vibrate: {label: 'Só vibrar', length: 2, hint: 'Sem som. Deixe o celular perto de você.'}
+};
+let audio = null, master = null, soundTimer;
+function playSound(id, loop) {
+  stopSound();
+  const sound = SOUNDS[id];
+  $('.phone').dataset.sound = id;
+  if (sound.notes) {
+    try {
+      audio ??= new AudioContext();
+      audio.resume().catch(() => {});
+      master = audio.createGain();
+      master.gain.value = sound.wave === 'square' ? .08 : .25;
+      master.connect(audio.destination);
+      for (const [pitch, at, long] of sound.notes) {
+        const note = audio.createOscillator(), fade = audio.createGain(), start = audio.currentTime + at;
+        note.type = sound.wave;
+        note.frequency.value = pitch;
+        fade.gain.setValueAtTime(1, start);
+        fade.gain.exponentialRampToValueAtTime(.001, start + long);
+        note.connect(fade).connect(master);
+        note.start(start);
+        note.stop(start + long);
+      }
+    } catch { /* Sem áudio no navegador, a simulação visual continua. */ }
+  } else navigator.vibrate?.([700, 400, 700]);
+  soundTimer = setTimeout(() => loop ? playSound(id, true) : stopSound(), sound.length * 1000);
+}
+function stopSound() {
+  clearTimeout(soundTimer);
+  if ($('.phone').dataset.sound === 'vibrate') navigator.vibrate?.(0);
+  master?.disconnect();
+  master = null;
+  delete $('.phone').dataset.sound;
+  const button = $('#listen');
+  if (button) button.textContent = listenLabel();
+}
+const listenLabel = () => state.settings.sound === 'vibrate' ? 'Testar vibração' : 'Ouvir som';
+
+/* Histórico */
+const todayRecords = () => Object.entries(state.records).filter(([, r]) => r.status !== 'before').map(([k, r]) => {
+  const m = med(k);
+  return {date: iso(state.date), person: m.person, name: plain(m), dose: m.dose, unit: m.unit, time: slot(k), status: r.status, at: r.at};
+});
+function historyPage() {
+  const all = [...state.history, ...todayRecords()], days = [...new Set(all.map(h => h.date))].sort().reverse();
+  open('history', `<header class="top"><h1 id="over-title" tabindex="-1">Histórico</h1><button class="btn text" data-act="dismiss">Fechar</button></header>
+    <div class="scroll">${days.length ? days.map(day => {
+      const date = fromIso(day);
+      return `<h2 class="heading">${day === iso(state.date) ? 'Hoje' : `${DAYS[date.getDay()]}, ${dayMonth(date)}`}</h2><div class="sheet">${all.filter(h => h.date === day).sort((a, b) => a.time.localeCompare(b.time)).map(h =>
+        `<div class="dose"><div class="info"><h3>${esc(h.name)}</h3>${personTag(h.person)}<p>${amount(h.dose, h.unit)}, das ${h.time}</p><p class="state ${h.status === 'taken' ? 'done' : 'muted'}">${statusText(h)}</p></div></div>`).join('')}</div>`;
+    }).join('') : '<p>As doses tomadas ou puladas aparecem aqui.</p>'}</div>`);
+}
+
+/* Tema. "Igual ao celular" acompanha o sistema. */
+const THEMES = {
+  system: ['Igual ao celular', 'Acompanha o tema do aparelho.'],
+  light: ['Claro'],
+  dark: ['Escuro']
+};
+const THEME_BAR = {light: '#eff1f5', dark: '#171624'};
+function applyTheme() {
+  const {theme} = state.settings;
+  if (theme === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  // Cor da barra do aparelho.
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+    meta.content = THEME_BAR[theme] ?? THEME_BAR[meta.media.includes('dark') ? 'dark' : 'light'];
+  });
+}
+
+/* Configurações */
+const FORMATS = {
+  full: ['Tela cheia', 'Ocupa a tela e toca até alguém responder.'],
+  loud: ['Notificação com som contínuo', 'Aparece no alto da tela e toca até alguém responder.'],
+  simple: ['Notificação simples', 'Aparece no alto da tela e toca uma vez.']
+};
+function settingsPage() {
+  locked = null;
+  const s = state.settings;
+  const option = (name, id, label, hint) => `<label class="option"><input type="radio" name="${name}" value="${id}" ${s[name] === id ? 'checked' : ''}><span>${label}${hint ? `<span class="hint">${hint}</span>` : ''}</span></label>`;
+  open('settings', `<header class="top"><h1 id="over-title" tabindex="-1">Configurações</h1><button class="btn text" data-act="dismiss">Fechar</button></header>
+    <div class="scroll">
+      <p class="muted intro">As mudanças valem na hora. As do alarme servem para toda a família.</p>
+      <fieldset><legend>Formato do alarme</legend><div class="sheet options">${Object.entries(FORMATS).map(([id, [label, hint]]) => option('format', id, label, hint)).join('')}</div></fieldset>
+      <fieldset><legend>Som do alarme</legend><div class="sheet options">${Object.entries(SOUNDS).map(([id, x]) => option('sound', id, x.label, x.hint)).join('')}</div>
+        <button type="button" class="btn listen" id="listen" data-act="listen">${listenLabel()}</button></fieldset>
+      <p class="note" id="alarm-warning" role="status"></p>
+      <p class="muted intro">Sem resposta, o alarme toca de novo depois de 10 e 20 minutos. O lembrete de compra chega às 9h, todo dia, até a compra ser registrada.</p>
+      <fieldset><legend>Tema</legend><div class="sheet options">${Object.entries(THEMES).map(([id, [label, hint]]) => option('theme', id, label, hint)).join('')}</div></fieldset>
+      <section class="stack" aria-labelledby="about-title"><h2 id="about-title">Sobre o app</h2>
+        <p>Remédios em Dia · versão 1.0.0 (1) · código aberto, licença MIT.</p>
+        <ul><li>Tudo fica neste celular. Não há conta nem servidor.</li>
+          <li>Nenhum dado é enviado. O app não pede acesso à internet.</li>
+          <li>As receitas anexadas ficam cifradas no aparelho.</li></ul>
+        <p><a href="../politica-de-privacidade.html">Política de privacidade (LGPD)</a> · <a href="https://github.com/dbnicacio/remedios-em-dia">Código no GitHub</a></p></section>
+      <section class="transfer stack" aria-labelledby="transfer-title"><h2 id="transfer-title">Trocar de celular</h2>
+        <p>Leve pessoas, remédios, histórico, estoque e configurações para o celular novo.</p>
+        <ol><li>No celular antigo, exporte os dados.</li><li>Envie o arquivo para o celular novo.</li><li>No celular novo, importe o arquivo.</li></ol>
+        <p class="note">O arquivo contém dados de saúde. Sem senha, qualquer pessoa com o arquivo pode ler tudo. Não compartilhe e apague as cópias depois da troca.</p>
+        <label class="confirm" for="protect"><input type="checkbox" id="protect" aria-controls="protect-box"><span>Proteger com senha (opcional)</span></label>
+        <div class="stack" id="protect-box" hidden>
+          <p class="note"><strong>Se você esquecer a senha, não há como recuperar o arquivo.</strong> O app não guarda a senha. Anote em um lugar seguro.</p>
+          ${field('new-password', 'Crie uma senha', 'type="password" maxlength="128" autocapitalize="off" spellcheck="false"', `Pelo menos ${CRYPTO.minPassword} caracteres. Maiúsculas e espaços fazem diferença.`).replace('autocomplete="off"', 'autocomplete="new-password"')}
+          ${field('repeat-password', 'Repita a senha', 'type="password" maxlength="128" autocapitalize="off" spellcheck="false"').replace('autocomplete="off"', 'autocomplete="new-password"')}
+          <label class="confirm" for="show-password"><input type="checkbox" id="show-password"><span>Mostrar senhas</span></label>
+        </div>
+        <div class="answers"><button class="btn fill" id="export" data-act="export" aria-describedby="export-err">Exportar dados</button><button class="btn" id="import" data-act="import" aria-describedby="import-err">Importar dados</button></div>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+        <div class="sheet stack" id="unlock-box" hidden>
+          <h3>Este arquivo tem senha</h3>
+          ${field('password', 'Senha do arquivo', 'type="password" maxlength="128" autocapitalize="off" spellcheck="false"', 'É a senha criada no celular antigo.')}
+          <label class="confirm" for="show-file-password"><input type="checkbox" id="show-file-password"><span>Mostrar senha</span></label>
+          <div class="answers"><button class="btn fill" id="unlock" data-act="unlock">Abrir arquivo</button><button class="btn" data-act="forget-file">Cancelar</button></div>
+        </div>
+        <p class="err" id="import-err" hidden></p><p id="transfer-message"></p></section>
+    </div>`);
+  alarmWarning();
+}
+function alarmWarning() {
+  const {format, sound} = state.settings;
+  $('#alarm-warning').textContent = sound === 'vibrate' ? 'Só com vibração, é mais fácil não perceber o alarme e perder uma dose.'
+    : format === 'simple' ? 'Como toca só uma vez, é mais fácil não perceber o alarme e perder uma dose.' : '';
+}
+
+/* Cópia dos dados para trocar de celular */
+const BACKUP = {app: 'remedios-em-dia', version: 1, maxBytes: 20 * 1024 * 1024};
+/* Senha opcional: a chave é derivada com PBKDF2 e os dados, cifrados com AES-GCM.
+   O número de repetições é fixo para um arquivo alterado não travar o celular. */
+const CRYPTO = {kdf: 'PBKDF2-SHA256', cipher: 'AES-256-GCM', iterations: 600000, minPassword: 8};
+let locked = null; // arquivo com senha que aguarda ser aberto
+let busy = false;
+const toBase64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
+const fromBase64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+async function deriveKey(password, salt, use) {
+  // NFC: a mesma senha com acentos funciona em teclados diferentes.
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: CRYPTO.iterations}, base, {name: 'AES-GCM', length: 256}, false, [use]);
+}
+const sealParams = iv => ({name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(`${BACKUP.app}|${BACKUP.version}`)});
+async function seal(text, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt(sealParams(iv), await deriveKey(password, salt, 'encrypt'), new TextEncoder().encode(text));
+  return JSON.stringify({app: BACKUP.app, version: BACKUP.version, encrypted: {kdf: CRYPTO.kdf, cipher: CRYPTO.cipher,
+    iterations: CRYPTO.iterations, salt: toBase64(salt), iv: toBase64(iv), data: toBase64(new Uint8Array(data))}});
+}
+/* Confere o envelope antes de pedir a senha. */
+function readEnvelope(e) {
+  try {
+    if (e.kdf !== CRYPTO.kdf || e.cipher !== CRYPTO.cipher || e.iterations !== CRYPTO.iterations) throw 0;
+    const salt = fromBase64(e.salt), iv = fromBase64(e.iv), data = fromBase64(e.data);
+    if (salt.length !== 16 || iv.length !== 12 || data.length < 17) throw 0;
+    return {salt, iv, data};
+  } catch { throw new Error(DAMAGED); }
+}
+async function unseal({salt, iv, data}, password) {
+  const plain = await crypto.subtle.decrypt(sealParams(iv), await deriveKey(password, salt, 'decrypt'), data);
+  return new TextDecoder().decode(plain);
+}
+const DAMAGED = 'O arquivo está incompleto ou danificado. Exporte de novo no celular antigo.';
+
+function showMessage(id, message) {
+  $(`#${id}-err`).textContent = message;
+  $(`#${id}-err`).hidden = false;
+}
+async function exportData() {
+  if (busy) return;
+  const protect = $('#protect').checked, password = $('#new-password').value;
+  if (protect && !showErrors({
+    'new-password': password.length < CRYPTO.minPassword ? `Crie uma senha com pelo menos ${CRYPTO.minPassword} caracteres.` : '',
+    'repeat-password': $('#repeat-password').value !== password ? 'As senhas não são iguais. Digite de novo.' : ''
+  })) return;
+  // A cópia é tirada agora, antes da espera da criptografia.
+  const {date, ...rest} = state, name = `remedios-em-dia-${iso(date)}${protect ? '-com-senha' : ''}.json`;
+  let text = JSON.stringify({app: BACKUP.app, version: BACKUP.version, exportedAt: `${iso(date)}T${state.now}`, data: {...rest, date: iso(date)}}, null, 1);
+  const screen = $('#export'), button = $('#export');
+  clearError('export');
+  $('#transfer-message').textContent = '';
+  if (protect) {
+    busy = true;
+    button.textContent = 'Protegendo o arquivo…';
+    button.setAttribute('aria-disabled', 'true');
+    try {
+      text = await seal(text, password);
+    } catch {
+      text = null;
+    } finally {
+      busy = false;
+      button.textContent = 'Exportar dados';
+      button.removeAttribute('aria-disabled');
+    }
+    // A pessoa pode ter saído da tela durante a espera.
+    if (screen !== $('#export')) return;
+    if (!text) {
+      const message = 'Não foi possível proteger o arquivo neste navegador. Nada foi exportado.';
+      showMessage('export', message);
+      return say(message);
+    }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  if (protect) { $('#new-password').value = $('#repeat-password').value = ''; }
+  // O navegador não informa se o arquivo foi mesmo salvo.
+  const message = `Arquivo ${name} gerado${protect ? ', com senha. Guarde a senha: sem ela, o arquivo não abre' : ''}. Confira se ele foi salvo. As doses registradas a partir de agora não estão nele.`;
+  $('#transfer-message').textContent = message;
+  clearError('import');
+  say(message);
+}
+
+/* O arquivo pode vir danificado ou alterado: só os campos conhecidos e válidos
+   são copiados, e qualquer erro recusa o arquivo inteiro. */
+function readBackup(text) {
+  let file;
+  try { file = JSON.parse(text); } catch { file = null; }
+  if (file?.app !== BACKUP.app) throw new Error('Este arquivo não é uma cópia do Remédios em Dia. Escolha o arquivo exportado no celular antigo.');
+  if (Number.isInteger(file.version) && file.version > BACKUP.version) throw new Error('Este arquivo veio de uma versão mais nova. Atualize o app neste celular e tente de novo.');
+  const must = ok => { if (!ok) throw new Error('O arquivo está incompleto ou danificado. Exporte de novo no celular antigo.'); };
+  const object = v => { must(v !== null && typeof v === 'object' && !Array.isArray(v)); return v; };
+  const int = (v, min, max = 1e12) => { must(Number.isSafeInteger(v) && v >= min && v <= max); return v; };
+  const str = (v, max, min = 0) => { must(typeof v === 'string' && v.length <= max && v.trim().length >= min); return v; };
+  const one = (v, options) => { must(typeof v === 'string' && options.includes(v)); return v; };
+  const hour = v => { must(typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)); return v; };
+  const day = v => { must(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && iso(fromIso(v)) === v); return v; };
+  const list = (v, max, read) => { must(Array.isArray(v) && v.length <= max); return v.map(read); };
+  const entries = (v, read) => { const all = Object.entries(object(v)); must(all.length <= 20000); return Object.fromEntries(all.map(read)); };
+  const unique = v => { must(new Set(v).size === v.length); return v; };
+  const units = ['comprimido', 'cápsula'];
+
+  must(file.version === BACKUP.version);
+  day(String(file.exportedAt).slice(0, 10));
+  hour(String(file.exportedAt).slice(11));
+  const d = object(file.data);
+  const people = list(d.people, 100, p => ({id: int(object(p).id, 0), name: str(p.name, 40, 1)}));
+  unique(people.map(p => p.id));
+  must(people.length > 0);
+  const owner = v => { must(people.some(p => p.id === v)); return v; };
+  const meds = list(d.meds, 1000, m => {
+    const start = day(object(m).start), end = m.end === '' ? '' : day(m.end);
+    must(!end || end >= start);
+    const times = unique(list(m.times, 1440, hour)).sort();
+    must(times.length > 0);
+    return {id: int(m.id, 1), person: owner(m.person), name: str(m.name, 60, 1), strength: str(m.strength, 30), unit: one(m.unit, units),
+      dose: int(m.dose, 1), times, pack: int(m.pack, 1), stock: int(m.stock, 0), lead: int(m.lead, 1, 60), short: int(m.short, 0),
+      doctor: str(m.doctor, 60), purpose: str(m.purpose, 80), start, end};
+  });
+  unique(meds.map(m => m.id));
+  const records = entries(d.records, ([k, r]) => {
+    const [id, time, extra] = k.split('|'), m = meds.find(x => String(x.id) === id);
+    must(m && extra === undefined && m.times.includes(time));
+    const status = one(object(r).status, ['taken', 'skipped', 'before']);
+    if (status === 'before') return [k, {status}];
+    const used = int(r.used, 0, m.dose);
+    must(status === 'taken' || used === 0);
+    return [k, {status, at: hour(r.at), used}];
+  });
+  const snoozed = entries(d.snoozed, ([k, until]) => {
+    const [time, who, extra] = k.split('|');
+    must(extra === undefined && people.some(p => String(p.id) === who));
+    hour(time);
+    return [k, hour(until)];
+  });
+  const history = list(d.history, 200000, h => ({date: day(object(h).date), person: owner(h.person), name: str(h.name, 100, 1), dose: int(h.dose, 1),
+    unit: one(h.unit, units), time: hour(h.time), status: one(h.status, ['taken', 'skipped']), at: hour(h.at)}));
+  const settings = {format: one(object(d.settings).format, Object.keys(FORMATS)), sound: one(d.settings.sound, Object.keys(SOUNDS)),
+    theme: d.settings.theme === undefined ? 'system' : one(d.settings.theme, Object.keys(THEMES))};
+  const next = Math.max(int(d.next, 1), ...meds.map(m => m.id + 1));
+  return {exportedAt: file.exportedAt, state: {date: fromIso(day(d.date)), now: hour(d.now), next, people, meds, records, snoozed, history, settings}};
+}
+
+function importFailed(error) {
+  const message = `${error instanceof DOMException ? 'Não foi possível ler o arquivo. Escolha de novo.' : error.message} Nada foi alterado.`;
+  $('#transfer-message').textContent = '';
+  showMessage('import', message);
+  $('#import').focus();
+  say(message);
+}
+function askPassword(envelope) {
+  locked = envelope;
+  clearError('import');
+  $('#transfer-message').textContent = '';
+  $('#unlock-box').hidden = false;
+  $('#password').value = '';
+  clearError('password');
+  $('#password').focus();
+}
+function forgetFile() {
+  locked = null;
+  $('#password').value = '';
+  clearError('password');
+  $('#unlock-box').hidden = true;
+}
+async function importFile(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  forgetFile();
+  const screen = $('#import');
+  try {
+    if (file.size > BACKUP.maxBytes) throw new Error('O arquivo é grande demais. Escolha o arquivo exportado no celular antigo.');
+    const text = await file.text();
+    if (screen !== $('#import') || !$('#ask').hidden) return;
+    let content;
+    try { content = JSON.parse(text); } catch { content = null; }
+    if (content?.app === BACKUP.app && content.version === BACKUP.version && content.encrypted !== undefined)
+      return askPassword(readEnvelope(content.encrypted));
+    confirmImport(readBackup(text));
+  } catch (error) {
+    if (screen === $('#import')) importFailed(error);
+  }
+}
+async function unlockFile() {
+  if (busy || !locked) return;
+  const envelope = locked, password = $('#password').value, button = $('#unlock');
+  if (!showErrors({password: password ? '' : 'Digite a senha do arquivo.'})) return;
+  busy = true;
+  button.textContent = 'Abrindo o arquivo…';
+  button.setAttribute('aria-disabled', 'true');
+  let text = null;
+  try {
+    text = await unseal(envelope, password);
+  } catch { /* senha errada ou arquivo alterado */ } finally {
+    busy = false;
+    button.textContent = 'Abrir arquivo';
+    button.removeAttribute('aria-disabled');
+  }
+  // Cancelado, trocado por outro arquivo ou tela fechada durante a espera.
+  if (button !== $('#unlock') || locked !== envelope || !$('#ask').hidden) return;
+  if (text === null) {
+    // A criptografia não diferencia senha errada de arquivo alterado.
+    showErrors({password: 'Senha incorreta, ou o arquivo está danificado. Nada foi alterado.'});
+    return say('Senha incorreta, ou o arquivo está danificado. Nada foi alterado.');
+  }
+  forgetFile();
+  try {
+    $('#import').focus();
+    confirmImport(readBackup(text));
+  } catch (error) {
+    importFailed(error);
+  }
+}
+function confirmImport(copy) {
+  clearError('import');
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const summary = s => [count(s.people.length, 'pessoa', 'pessoas'), count(s.meds.length, 'remédio', 'remédios'),
+    count(s.history.length + Object.values(s.records).filter(r => r.status !== 'before').length, 'dose no histórico', 'doses no histórico')].join(', ');
+  const [day, hour] = [copy.exportedAt.slice(0, 10), copy.exportedAt.slice(11)];
+  ask({
+    title: 'Substituir os dados deste celular?', yes: 'Substituir dados',
+    body: `<dl><div><dt>Arquivo de ${br(day)}, às ${hour}</dt><dd>${summary(copy.state)}</dd></div><div><dt>Neste celular, agora</dt><dd>${summary(state)}</dd></div></dl>
+      <p>Os dados não serão juntados: os deste celular serão trocados pelos do arquivo. Se ainda precisar deles, cancele e exporte antes.</p>`,
+    run() {
+      const before = state;
+      state = copy.state;
+      close();
+      go('today');
+      ask({
+        title: 'Antes de tomar a próxima dose', yes: 'Entendi', no: '',
+        body: `<ol><li><strong>Registre o que falta.</strong> Doses tomadas depois de ${br(day)}, às ${hour}, não estão no arquivo e podem aparecer como pendentes. Confira no celular antigo e <strong>não tome de novo</strong>.</li>
+          <li><strong>Desligue os alarmes do celular antigo</strong>, para não tocarem nos dois.</li>
+          <li><strong>Teste o alarme neste celular.</strong> O Android pode pedir permissão de novo.</li></ol>`,
+        run() {
+          toast('Dados importados', () => { state = before; });
+          focusOn('#title');
+        }
+      });
+    }
+  });
+}
+
+/* Simulação */
+function nextDay() {
+  for (const m of state.meds.filter(x => !x.archived)) for (const t of activeOn(m, state.date) ? m.times : []) {
+    if (state.records[key(m, t)]) continue;
+    const used = Math.min(m.stock, m.dose);
+    if (used < m.dose) m.short++;
+    m.stock -= used;
+    state.records[key(m, t)] = {status: 'taken', at: t, used};
+  }
+  state.history.push(...todayRecords());
+  Object.assign(state, {date: plus(state.date, 1), now: '09:00', records: {}, snoozed: {}});
+  const due = state.meds.filter(m => !m.archived && forecast(m).buy);
+  go(due.length ? 'shop' : 'today');
+  toast(due.length ? `Lembrete das 9h: comprar ${due.map(plain).join(', ')}` : `Agora é ${dayMonth(state.date)}, 9h`);
+}
+
+function archiveMed(id) {
+  const m = state.meds.find(x => x.id === id);
+  ask({
+    title: `Encerrar ${full(m)}?`,
+    body: '<p>Ele sai de Hoje e para de tocar. Fica em Encerrados, com as doses registradas e a receita. Dá para usar de novo depois.</p>',
+    yes: 'Encerrar tratamento',
+    run() { m.archived = true; go('meds'); toast(`${plain(m)} foi para Encerrados`); }
+  });
+}
+function reuseMed(id) {
+  const m = state.meds.find(x => x.id === id);
+  ask({
+    title: `Usar ${full(m)} de novo?`,
+    body: '<p class="note">Só tome de novo com orientação médica. Uma receita antiga pode não servir para agora, e o médico pode ter mudado a dose ou o remédio.</p><p>O app copia nome, dose, horários e detalhes. A receita não é copiada, e o estoque começa vazio.</p>',
+    yes: 'Copiar e conferir',
+    run() { medForm(m); }
+  });
+}
+function viewReceipt(id) {
+  const r = state.meds.find(x => x.id === id).receipt;
+  ask({
+    title: 'Receita',
+    body: r.type === 'application/pdf'
+      ? `<p><a href="${r.url}" target="_blank" rel="noopener">Abrir o PDF de ${esc(r.name)}</a></p>`
+      : `<img src="${r.url}" alt="Receita: ${esc(r.name)}" style="max-width:100%;border-radius:12px">`,
+    yes: 'Fechar',
+    run() {}
+  });
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return;
+  filters.q = e.target.value;
+  const pos = e.target.selectionStart;
+  render();
+  const q = $('#q');
+  q.focus();
+  q.setSelectionRange(pos, pos);
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'cat') return;
+  filters.cat = e.target.value;
+  render();
+});
+const actions = {
+  tab: b => { go(b.dataset.tab); focusOn(`[data-tab="${b.dataset.tab}"]`); },
+  take: b => recordToday(b.dataset.k, 'taken'),
+  skip: b => recordToday(b.dataset.k, 'skipped'),
+  unrecord: b => askUnrecord(b.dataset.k),
+  undo: () => { undo?.(); hideToast(); render(); say('Ação desfeita'); focusOn('#title'); },
+  dismiss, alarm, snooze,
+  settings: settingsPage,
+  history: historyPage,
+  expand: () => { expanded = true; drawAlarm(); $('#over-title').focus({preventScroll: true}); },
+  listen: () => {
+    if ($('.phone').dataset.sound) return stopSound();
+    playSound(state.settings.sound, false);
+    $('#listen').textContent = 'Parar';
+  },
+  export: exportData,
+  import: () => $('#import-file').click(),
+  unlock: unlockFile,
+  'forget-file': () => { forgetFile(); $('#import').focus(); },
+  yes: () => {
+    const sure = $('#sure');
+    if (sure && !sure.checked) return showErrors({sure: 'Confira a dose e marque esta opção, ou volte e corrija.'});
+    const run = onYes;
+    closeAsk(false);
+    run();
+  },
+  no: () => closeAsk(),
+  'alarm-take': b => answerAlarm(b.dataset.k.split(','), 'taken'),
+  'alarm-skip': b => answerAlarm(b.dataset.k.split(','), 'skipped'),
+  day: () => { if (view) close(); nextDay(); },
+  reset: () => { if (view) close(); reset(); hideToast(); go('today'); },
+  sims: () => open('sims', `<header class="top"><h1 id="over-title" tabindex="-1">Simular</h1><button class="btn text" data-act="dismiss">Fechar</button></header>
+    <div class="scroll stack"><p>Os dados de exemplo são fictícios. Nada fica salvo ao fechar a página, e o alarme só toca na simulação.</p><p id="sim-message" class="status"></p></div>
+    <div class="actions"><button class="btn fill" data-act="alarm">Simular alarme</button><button class="btn" data-act="day">Avançar 1 dia com as doses tomadas</button><button class="btn" data-act="reset">Recomeçar a demonstração</button></div>`),
+  'new-med': () => medForm(),
+  'drop-receipt': () => { pendingReceipt = null; $('#receipt').value = ''; receiptStatus(); },
+  archive: b => archiveMed(+b.dataset.id),
+  unarchive: b => { const m = state.meds.find(x => x.id === +b.dataset.id); m.archived = false; go('meds'); toast(`${plain(m)} voltou para ativos`); },
+  reuse: b => reuseMed(+b.dataset.id),
+  'view-receipt': b => viewReceipt(+b.dataset.id),
+  'new-person': () => open('form', formPage('Adicionar pessoa', field('person-name', 'Nome', 'maxlength="40"'), 'Salvar pessoa', 'person-form'), '#person-name'),
+  buy: b => buyForm(b.dataset.id),
+  adjust: b => adjustForm(b.dataset.id),
+  'add-time': () => { clearError('times'); $(`#${addTime()}`).focus(); },
+  'del-time': b => { b.closest('.time-row').remove(); labelTimes(); clearTimes(); preview(); $('#add-time').focus(); }
+};
+const clearTimes = () => document.querySelectorAll('#times input').forEach(i => clearError(i.id));
+
+/* Toque repetido por engano: quando a tela muda, outro botão pode aparecer sob
+   o dedo. Ignora o novo toque no mesmo ponto se o alvo mudou. No teclado,
+   impede que repetir Enter desfaça o registro recém-feito. */
+const REPEAT_MS = 1200;
+let lastTap = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'), now = performance.now();
+  if (lastTap && now - lastTap.time < REPEAT_MS && !(b && b === lastTap.button)) {
+    const samePlace = e.detail > 0 && lastTap.pointer && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 32;
+    const undoing = e.detail === 0 && !lastTap.pointer && ['unrecord', 'undo'].includes(b?.dataset.act);
+    if (samePlace || undoing) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  }
+  if (b) lastTap = {button: b, time: now, x: e.clientX, y: e.clientY, pointer: e.detail > 0};
+}, true);
+
+document.addEventListener('click', e => {
+  // Entrada extra no histórico, para o Voltar fechar a tela e não o protótipo.
+  if (!history.state?.guard) history.pushState({guard: true}, '');
+  const b = e.target.closest('[data-act]');
+  if (b) actions[b.dataset.act](b);
+});
+window.addEventListener('popstate', () => { if (dismiss()) history.pushState({guard: true}, ''); });
+window.addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !e.repeat && (view || !$('#ask').hidden)) { e.preventDefault(); dismiss(); }
+  if (e.key === 'Enter' && e.repeat) e.preventDefault();
+  else if (e.key === 'Enter' && ['new-password', 'repeat-password'].includes(e.target.id)) { e.preventDefault(); exportData(); }
+  else if (e.key === 'Enter' && e.target.id === 'password') { e.preventDefault(); unlockFile(); }
+  // Mantém o Tab dentro da pergunta ou da tela aberta.
+  const box = !$('#ask').hidden ? $('#ask') : view ? $('#over') : null;
+  if (e.key !== 'Tab' || !box) return;
+  const items = [...box.querySelectorAll('button,input,select')].filter(i => i.getClientRects().length);
+  const at = document.activeElement, first = items[0], last = items.at(-1);
+  if (e.shiftKey ? at === first || !items.includes(at) : at === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+});
+document.addEventListener('input', e => {
+  const {id, name} = e.target;
+  // O erro some assim que a pessoa corrige o campo.
+  if (name === 'time') clearTimes(); else clearError(id);
+  if (id === 'start' || id === 'duration') {
+    $('#end-box').hidden = $('#duration').value !== 'until';
+    clearError('end');
+  }
+  if (id === 'unit') unitLabels();
+  if ($('#med-form')) {
+    if (id === 'have') haveTouched = true;
+    // Até a pessoa informar quanto tem, considera uma caixa cheia.
+    if (id === 'pack' && !haveTouched) { $('#have').value = $('#pack').value; clearError('have'); }
+  }
+  preview();
+});
+document.addEventListener('change', e => {
+  const {id, name, value} = e.target;
+  if (id === 'import-file') importFile(e.target);
+  if (id === 'protect') {
+    $('#protect-box').hidden = !e.target.checked;
+    // Desmarcar descarta o que foi digitado.
+    if (!e.target.checked) for (const field of ['new-password', 'repeat-password']) { $(`#${field}`).value = ''; clearError(field); }
+    clearError('export');
+  }
+  const reveal = {'show-password': ['new-password', 'repeat-password'], 'show-file-password': ['password']}[id];
+  if (reveal) for (const field of reveal) $(`#${field}`).type = e.target.checked ? 'text' : 'password';
+  if (view === 'settings' && name === 'theme') {
+    state.settings.theme = value;
+    return applyTheme();
+  }
+  if (view !== 'settings' || !['format', 'sound'].includes(name)) return;
+  state.settings[name] = value;
+  stopSound();
+  alarmWarning();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  if (form.id === 'med-form') {
+    const m = readMed();
+    if (showErrors(medErrors(m))) review(m);
+  } else if (form.id === 'buy-form') {
+    const {packs, pack, total} = readBuy(form), m = med(form.dataset.id);
+    if (!showErrors({packs: bad(packs) || (!bad(pack) && bad(total)) ? POSITIVE : '', pack: bad(pack) ? POSITIVE : ''})) return;
+    saveStock(m, {stock: m.stock + total, pack}, `Compra registrada: ${amount(total, m.unit)}. Estoque: ${num(m.stock + total)}`);
+  } else if (form.id === 'adjust-form') {
+    const stock = parse(form.elements.have.value), m = med(form.dataset.id);
+    if (!showErrors({have: stock >= 0 ? '' : 'Digite zero ou um número maior.'})) return;
+    saveStock(m, {stock}, `Estoque ajustado: ${amount(stock, m.unit)}`);
+  } else {
+    const name = form.elements['person-name'].value.trim();
+    const repeated = state.people.some(p => p.name.toLowerCase() === name.toLowerCase());
+    if (!showErrors({'person-name': !name ? 'Digite o nome da pessoa.' : repeated ? 'Já existe alguém com este nome. Use um apelido ou sobrenome.' : ''})) return;
+    const id = Math.max(-1, ...state.people.map(p => p.id)) + 1;
+    state.people.push({id, name});
+    close();
+    go('family');
+    focusOn(`[data-item="person-${id}"]`);
+    toast(`${name} agora faz parte da família`);
+  }
+});
+
+reset();
+render();
+</script>
+</body>
+</html>
