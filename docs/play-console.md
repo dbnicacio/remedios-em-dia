@@ -28,7 +28,7 @@ Pacote: `br.app.remedios.remedios_em_dia` · Versão: 1.0.0 (1) · Formato de en
 
 **E-mail de contato:** contato@nicacio.eng.br
 
-**Política de privacidade (URL):** [preencher após publicar `docs/politica-de-privacidade.html`]
+**Política de privacidade (URL):** https://dbnicacio.github.io/remedios-em-dia/politica-de-privacidade.html
 
 ## 2. Conteúdo do app
 

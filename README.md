@@ -6,6 +6,8 @@ Aplicativo Android para famílias organizarem os horários dos remédios: alarme
 
 > O app não indica remédio nem dose. Siga sempre a receita e a orientação do médico.
 
+**Site:** https://dbnicacio.github.io/remedios-em-dia (apresentação, manual, protótipo navegável e política de privacidade).
+
 ## Status
 
 Versão 1.0.0, em preparação para publicação na Google Play. Testado no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
