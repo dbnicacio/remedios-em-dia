@@ -1112,7 +1112,8 @@ async function exportData() {
     'repeat-password': $('#repeat-password').value !== password ? 'As senhas não são iguais. Digite de novo.' : ''
   })) return;
   // A cópia é tirada agora, antes da espera da criptografia.
-  const {date, ...rest} = state, name = `remedios-em-dia-${iso(date)}${protect ? '-com-senha' : ''}.json`;
+  // Receitas não saem na demonstração: o endereço temporário de uma foto não funciona em outro aparelho.
+  const {date, ...rest} = {...state, meds: state.meds.map(({receipt, ...m}) => m)}, name = `remedios-em-dia-${iso(date)}${protect ? '-com-senha' : ''}.json`;
   let text = JSON.stringify({app: BACKUP.app, version: BACKUP.version, exportedAt: `${iso(date)}T${state.now}`, data: {...rest, date: iso(date)}}, null, 1);
   const screen = $('#export'), button = $('#export');
   clearError('export');
