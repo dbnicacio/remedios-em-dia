@@ -49,8 +49,8 @@
     <li><a href="#receita">Receita</a></li>
     <li><a href="#compras">Compras e estoque</a></li>
     <li><a href="#historico">Histórico</a></li>
+    <li><a href="#ajustes">Ajustes</a></li>
     <li><a href="#familia">Família</a></li>
-    <li><a href="#configuracoes">Configurações</a></li>
     <li><a href="#trocar">Trocar de celular</a></li>
     <li><a href="#apagar">Apagar tudo</a></li>
     <li><a href="#privacidade">Privacidade</a></li>
@@ -61,7 +61,7 @@
 
 <main>
   <h1>Manual do Remédios em Dia</h1>
-  <p class="meta">Versão 1.0.0. Este manual descreve o app como ele funciona. Não indica remédio nem dose: siga sempre a receita e a orientação do médico.</p>
+  <p class="meta">Versão 1.0.1. Este manual descreve o app como ele funciona. Não indica remédio nem dose: siga sempre a receita e a orientação do médico.</p>
 
   <h2 id="primeiros">1. Primeiros passos</h2>
   <p>Ao abrir o app pela primeira vez, ele pede o nome de quem vai tomar os remédios. Comece por uma pessoa; depois você inclui o resto da família.</p>
@@ -103,7 +103,7 @@
     <li><strong>Notificação simples</strong>: aparece no alto da tela e toca uma vez.</li>
   </ul>
   <h3>Som</h3>
-  <p>Você escolhe entre sino, bipe, melodia ou só vibrar. Em <strong>Configurações</strong>, toque em <strong>Ouvir som</strong> para testar. O alarme usa o volume de alarme do celular: se o som estiver baixo, aumente o volume de alarme.</p>
+  <p>Você escolhe entre sino, bipe, melodia ou só vibrar. Em <strong>Ajustes → Alarmes</strong>, toque em <strong>Ouvir som</strong> para testar. O alarme usa o volume de alarme do celular: se o som estiver baixo, aumente o volume de alarme.</p>
   <div class="box warn"><strong>Atenção</strong>Com “Notificação simples” ou “Só vibrar”, é fácil não perceber o alarme e perder a dose. Escolha isso só se fizer sentido para a pessoa.</div>
 
   <h2 id="remedios">4. Remédios</h2>
@@ -153,35 +153,38 @@
     <li><strong>Com estoque</strong>: os demais, com a data em que acaba.</li>
     <li><strong>Sem aviso de compra</strong>: remédios sem controle de estoque. Toque em <strong>Ativar aviso de compra</strong> para informar a caixa e a quantidade.</li>
   </ul>
-  <p><strong>Registrar compra</strong> soma a compra ao estoque, pedindo quantas caixas você comprou. <strong>Ajustar estoque</strong> corrige o total quando você conta o que tem. Isso vale também para um tratamento que já começou.</p>
+  <p><strong>Registrar compra</strong> soma a compra ao estoque, pedindo quantas caixas você comprou. <strong>Ajustar total</strong> corrige o total quando você conta o que tem. Isso vale também para um tratamento que já começou.</p>
   <p>Enquanto a compra não é registrada, o lembrete chega todo dia às 9h.</p>
 
   <h2 id="historico">8. Histórico</h2>
   <p>No topo de Hoje, o ícone de relógio abre o histórico dos últimos 30 dias, com as doses tomadas ou puladas. O histórico é só para consulta. Para corrigir uma dose de hoje, use a tela Hoje.</p>
 
-  <h2 id="familia">9. Família</h2>
-  <p>A aba <strong>Família</strong> mostra as pessoas cadastradas, com a quantidade de remédios em uso de cada uma. Em <strong>Adicionar pessoa</strong>, inclua mais alguém. Em <strong>Opções</strong>, edite o nome e a cor, ou exclua a pessoa. Excluir uma pessoa apaga também os remédios dela.</p>
-  <p>Nessa tela também fica o estado das permissões de alarme (notificações, horário exato e tela cheia). Se algum estiver como “Não permitido”, toque para corrigir.</p>
-
-  <h2 id="configuracoes">10. Configurações</h2>
+  <h2 id="ajustes">9. Ajustes</h2>
+  <p>O ícone de engrenagem, na barra de baixo, abre <strong>Ajustes</strong>:</p>
   <ul>
-    <li><strong>Formato do alarme</strong> e <strong>Som do alarme</strong>: valem para toda a família.</li>
+    <li><strong>Família</strong>: as pessoas cadastradas.</li>
+    <li><strong>Alarmes</strong>: permissões, teste, formato e som.</li>
     <li><strong>Tema</strong>: igual ao celular, claro ou escuro.</li>
-    <li><strong>Sobre o app</strong>: versão, garantias sobre os dados, LGPD e licença.</li>
+    <li><strong>Seus dados</strong>: trocar de celular e apagar tudo.</li>
+    <li><strong>Sobre o app</strong>: versão, garantias sobre os dados, política de privacidade e licenças.</li>
   </ul>
+  <p>Um ponto vermelho na engrenagem avisa que falta uma permissão do alarme. Toque em <strong>Alarmes</strong> para corrigir.</p>
+
+  <h2 id="familia">10. Família</h2>
+  <p>Em <strong>Ajustes → Família</strong> aparecem as pessoas cadastradas, com a quantidade de remédios em uso de cada uma. Em <strong>Adicionar pessoa</strong>, inclua mais alguém. Em <strong>Opções</strong>, edite o nome e a cor, ou exclua a pessoa. Excluir uma pessoa apaga também os remédios dela. Se você excluir a última, o app volta para a tela inicial.</p>
 
   <h2 id="trocar">11. Trocar de celular</h2>
   <p>Você leva pessoas, remédios, histórico, estoque e configurações para o aparelho novo com um arquivo.</p>
   <h3>No celular antigo</h3>
   <ol>
-    <li>Toque em <strong>Configurações → Exportar dados</strong>.</li>
+    <li>Toque em <strong>Ajustes → Seus dados → Exportar dados</strong>.</li>
     <li>Escolha se quer proteger o arquivo com senha. Use pelo menos 8 caracteres e anote a senha: o app não a guarda, e sem ela não há como abrir o arquivo.</li>
     <li>Se tiver receitas anexadas, o app pergunta se elas vão junto. Levar as receitas exige senha, e o arquivo fica maior.</li>
     <li>Escolha onde enviar o arquivo. Use um meio seguro e apague as cópias depois.</li>
   </ol>
   <h3>No celular novo</h3>
   <ol>
-    <li>Instale o app, abra e toque em <strong>Configurações → Importar dados</strong>.</li>
+    <li>Instale o app, abra e toque em <strong>Ajustes → Seus dados → Importar dados</strong>.</li>
     <li>Escolha o arquivo. Se ele tiver senha, o app pede a senha.</li>
     <li>Leia o resumo e confirme. Os dados deste celular são substituídos pelos do arquivo.</li>
     <li>Depois, desligue os alarmes do celular antigo, para não tocarem nos dois aparelhos. Teste o alarme no novo.</li>
@@ -189,7 +192,7 @@
   <div class="box warn"><strong>Dados de saúde</strong>O arquivo contém informações de saúde. Quem tiver o arquivo sem senha consegue ler tudo. Não compartilhe e apague as cópias depois da troca.</div>
 
   <h2 id="apagar">12. Apagar tudo</h2>
-  <p>Em <strong>Configurações → Apagar todos os dados</strong>, o app remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem. Não há como desfazer. Se quiser guardar uma cópia, exporte antes.</p>
+  <p>Em <strong>Ajustes → Seus dados → Apagar todos os dados</strong>, o app remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem. Não há como desfazer. Se quiser guardar uma cópia, exporte antes.</p>
 
   <h2 id="privacidade">13. Privacidade</h2>
   <p>Os dados ficam só no celular. O app não tem conta, não tem servidor e não pede acesso à internet. Um arquivo só sai do aparelho quando você exporta. A <a href="../politica-de-privacidade.html">política de privacidade</a> descreve tudo, incluindo os seus direitos pela LGPD.</p>
@@ -198,12 +201,12 @@
   <h3>O alarme não toca</h3>
   <ul>
     <li>Confira se as <strong>notificações</strong> estão permitidas para o app (Configurações do Android → Apps → Remédios em Dia).</li>
-    <li>Confira em <strong>Família</strong> se <strong>Horário exato</strong> está permitido.</li>
+    <li>Confira em <strong>Ajustes → Alarmes</strong> se <strong>Horário exato</strong> está permitido.</li>
     <li>Confira o <strong>volume de alarme</strong> e se o modo <strong>Não perturbe</strong> não está ativo.</li>
     <li>Em celulares Samsung, Xiaomi, Motorola e outros, a economia de bateria pode bloquear alarmes. Em Configurações do Android, deixe o app <strong>sem restrições de bateria</strong>.</li>
   </ul>
   <h3>O alarme não aparece com o celular bloqueado</h3>
-  <p>Verifique se a permissão de <strong>tela cheia</strong> está permitida na tela Família, e se o formato escolhido é <strong>Tela cheia</strong>. Os outros formatos aparecem no alto da tela, como notificação.</p>
+  <p>Verifique se a permissão de <strong>tela cheia</strong> está permitida em <strong>Ajustes → Alarmes</strong>, e se o formato escolhido é <strong>Tela cheia</strong>. Os outros formatos aparecem no alto da tela, como notificação.</p>
   <h3>Depois de reiniciar o celular</h3>
   <p>Os alarmes voltam sozinhos quando o celular liga. Se não voltarem, abra o app uma vez.</p>
   <h3>Forcei a parada do app</h3>

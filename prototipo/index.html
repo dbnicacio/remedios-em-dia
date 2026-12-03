@@ -234,8 +234,7 @@ input:not([type=checkbox],[type=radio]),select{width:100%;min-width:0;min-height
     <div class="app" id="app">
       <header class="top">
         <h1 id="title" tabindex="-1">Hoje</h1>
-        <div class="tools"><button class="btn text sim-open" data-act="sims">Simular</button>
-        <button class="btn text icon" data-act="settings" aria-label="Configurações"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+        <div class="tools"><button class="btn text sim-open" data-act="sims">Simular</button></div>
       </header>
       <main id="main"></main>
       <div class="toast" id="toast" hidden><span id="toast-text"></span><button class="btn text" data-act="undo">Desfazer</button></div>
@@ -255,6 +254,7 @@ const ICON = {
   today: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
   meds: '<rect x="8" y="2.5" width="8" height="19" rx="4" transform="rotate(45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
   shop: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+  config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/><circle cx="12" cy="12" r="7"/>',
   family: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>', skip: '<path d="M6 12h12"/>'
@@ -263,7 +263,10 @@ const CATEGORIES = ['Analgésico', 'Antitérmico', 'Anti-inflamatório', 'Antibi
   'Antialérgico', 'Anti-hipertensivo', 'Antidepressivo', 'Ansiolítico', 'Anticonvulsivante', 'Anticoagulante',
   'Antidiabético', 'Para colesterol', 'Para tireoide', 'Protetor gástrico', 'Corticoide', 'Broncodilatador',
   'Hormônio', 'Vitamina ou suplemento'];
-const TABS = [['today','Hoje'],['meds','Remédios'],['shop','Compras'],['family','Família']];
+const TABS = [['today','Hoje'],['meds','Remédios'],['shop','Compras'],['config','Ajustes']];
+const MENU = [['family','Família'],['alarms','Alarmes','Formato e som'],['theme','Tema'],
+  ['data','Seus dados','Trocar de celular'],['about','Sobre o app','Versão, privacidade e licença']];
+let family = false;     // lista de pessoas aberta dentro de Ajustes
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DAYS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 
@@ -471,8 +474,12 @@ const views = {
     return block('Comprar agora', open.filter(x => x.f.buy)) + block('Com estoque', open.filter(x => !x.f.buy)) +
       block('Tratamentos encerrados', list.filter(x => ended(x.m)));
   },
-  family() {
-    return `<div class="sheet">${state.people.map(p => {
+  config() {
+    if (!family) {
+      const hint = {family: `${state.people.length} ${state.people.length === 1 ? 'pessoa' : 'pessoas'}`, theme: THEMES[state.settings.theme][0]};
+      return `<div class="sheet">${MENU.map(([id, label, text]) => `<div class="dose"><button class="btn text flush" data-act="section" data-id="${id}" style="flex:1;text-align:left;justify-content:flex-start"><span>${label}<span class="muted" style="display:block;font-weight:400">${text ?? hint[id]}</span></span></button></div>`).join('')}</div>`;
+    }
+    return `<p><button class="btn text flush" data-act="menu">Voltar para Ajustes</button></p><div class="sheet">${state.people.map(p => {
       const n = state.meds.filter(m => m.person === p.id && !m.archived).length;
       return `<div class="dose"><div class="info"><h2 class="name" tabindex="-1" data-item="person-${p.id}">${personTag(p.id)}</h2><p>${n ? `${n} ${n === 1 ? 'remédio' : 'remédios'}` : 'Nenhum remédio'}</p></div></div>`;
     }).join('')}</div>
@@ -482,14 +489,14 @@ const views = {
 
 function render() {
   applyTheme();
-  $('#title').textContent = TABS.find(t => t[0] === tab)[1];
+  $('#title').textContent = tab === 'config' && family ? 'Família' : TABS.find(t => t[0] === tab)[1];
   $('#main').innerHTML = views[tab]();
   const n = state.meds.filter(m => !m.archived && forecast(m).buy).length;
   $('#nav').innerHTML = TABS.map(([id, label]) => `<button data-act="tab" data-tab="${id}" ${id === tab ? 'aria-current="page"' : ''}${id === 'shop' && n ? ` aria-label="Compras, ${n} para comprar"` : ''}><span class="ico">${svg(ICON[id])}${id === 'shop' && n ? `<span class="badge">${n}</span>` : ''}</span><span>${label}</span></button>`).join('');
   if (view === 'alarm') drawAlarm();
   popped = null;
 }
-function go(id) { tab = id; render(); $('#main').scrollTop = 0; }
+function go(id) { tab = id; family = false; render(); $('#main').scrollTop = 0; }
 const focusOn = selector => ($(selector) ?? $('#title')).focus();
 
 /* Avisos. A região #live fica sempre na página para o leitor de tela. */
@@ -619,6 +626,7 @@ function dismiss() {
   else if (view === 'alarm') snooze();
   else if (dirty()) ask({title: 'Descartar o que você preencheu?', body: '<p>As informações desta tela não serão salvas.</p>', yes: 'Descartar', no: 'Continuar preenchendo', run: close});
   else if (view) close();
+  else if (tab === 'config' && family) { go('config'); focusOn('[data-id="family"]'); }
   else if (tab !== 'today') { go('today'); focusOn('[data-tab="today"]'); }
   else return false;
   return true;
@@ -1016,25 +1024,21 @@ const FORMATS = {
   loud: ['Notificação com som contínuo', 'Aparece no alto da tela e toca até alguém responder.'],
   simple: ['Notificação simples', 'Aparece no alto da tela e toca uma vez.']
 };
-function settingsPage() {
+function settingsPage(section) {
   locked = null;
   const s = state.settings;
   const option = (name, id, label, hint) => `<label class="option"><input type="radio" name="${name}" value="${id}" ${s[name] === id ? 'checked' : ''}><span>${label}${hint ? `<span class="hint">${hint}</span>` : ''}</span></label>`;
-  open('settings', `<header class="top"><h1 id="over-title" tabindex="-1">Configurações</h1><button class="btn text" data-act="dismiss">Fechar</button></header>
-    <div class="scroll">
-      <p class="muted intro">As mudanças valem na hora. As do alarme servem para toda a família.</p>
+  const pages = {
+    alarms: ['Alarmes', () => `
+      <p class="muted intro">As mudanças do alarme valem na hora, para toda a família.</p>
       <fieldset><legend>Formato do alarme</legend><div class="sheet options">${Object.entries(FORMATS).map(([id, [label, hint]]) => option('format', id, label, hint)).join('')}</div></fieldset>
       <fieldset><legend>Som do alarme</legend><div class="sheet options">${Object.entries(SOUNDS).map(([id, x]) => option('sound', id, x.label, x.hint)).join('')}</div>
         <button type="button" class="btn listen" id="listen" data-act="listen">${listenLabel()}</button></fieldset>
       <p class="note" id="alarm-warning" role="status"></p>
-      <p class="muted intro">Sem resposta, o alarme toca de novo depois de 10 e 20 minutos. O lembrete de compra chega às 9h, todo dia, até a compra ser registrada.</p>
-      <fieldset><legend>Tema</legend><div class="sheet options">${Object.entries(THEMES).map(([id, [label, hint]]) => option('theme', id, label, hint)).join('')}</div></fieldset>
-      <section class="stack" aria-labelledby="about-title"><h2 id="about-title">Sobre o app</h2>
-        <p>Remédios em Dia · versão 1.0.0 (1) · código aberto, licença MIT.</p>
-        <ul><li>Tudo fica neste celular. Não há conta nem servidor.</li>
-          <li>Nenhum dado é enviado. O app não pede acesso à internet.</li>
-          <li>As receitas anexadas ficam cifradas no aparelho.</li></ul>
-        <p><a href="../politica-de-privacidade.html">Política de privacidade (LGPD)</a> · <a href="https://github.com/dbnicacio/remedios-em-dia">Código no GitHub</a></p></section>
+      <p class="muted intro">Sem resposta, o alarme toca de novo depois de 10 e 20 minutos. O lembrete de compra chega às 9h, todo dia, até a compra ser registrada.</p>`],
+    theme: ['Tema', () => `
+      <fieldset><legend>Tema</legend><div class="sheet options">${Object.entries(THEMES).map(([id, [label, hint]]) => option('theme', id, label, hint)).join('')}</div></fieldset>`],
+    data: ['Seus dados', () => `
       <section class="transfer stack" aria-labelledby="transfer-title"><h2 id="transfer-title">Trocar de celular</h2>
         <p>Leve pessoas, remédios, histórico, estoque e configurações para o celular novo.</p>
         <ol><li>No celular antigo, exporte os dados.</li><li>Envie o arquivo para o celular novo.</li><li>No celular novo, importe o arquivo.</li></ol>
@@ -1054,9 +1058,20 @@ function settingsPage() {
           <label class="confirm" for="show-file-password"><input type="checkbox" id="show-file-password"><span>Mostrar senha</span></label>
           <div class="answers"><button class="btn fill" id="unlock" data-act="unlock">Abrir arquivo</button><button class="btn" data-act="forget-file">Cancelar</button></div>
         </div>
-        <p class="err" id="import-err" hidden></p><p id="transfer-message"></p></section>
+        <p class="err" id="import-err" hidden></p><p id="transfer-message"></p></section>`],
+    about: ['Sobre o app', () => `
+      <section class="stack" aria-labelledby="about-title"><h2 id="about-title">Seus dados</h2>
+        <p>Remédios em Dia · versão 1.0.1 (2) · código aberto, licença MIT.</p>
+        <ul><li>Tudo fica neste celular. Não há conta nem servidor.</li>
+          <li>Nenhum dado é enviado. O app não pede acesso à internet.</li>
+          <li>As receitas anexadas ficam cifradas no aparelho.</li></ul>
+        <p><a href="../politica-de-privacidade.html">Política de privacidade (LGPD)</a> · <a href="https://github.com/dbnicacio/remedios-em-dia">Código no GitHub</a></p></section>`]
+  };
+  const [title, body] = pages[section];
+  open('settings', `<header class="top"><h1 id="over-title" tabindex="-1">${title}</h1><button class="btn text" data-act="dismiss">Voltar</button></header>
+    <div class="scroll">${body()}
     </div>`);
-  alarmWarning();
+  if (section === 'alarms') alarmWarning();
 }
 function alarmWarning() {
   const {format, sound} = state.settings;
@@ -1378,7 +1393,11 @@ const actions = {
   unrecord: b => askUnrecord(b.dataset.k),
   undo: () => { undo?.(); hideToast(); render(); say('Ação desfeita'); focusOn('#title'); },
   dismiss, alarm, snooze,
-  settings: settingsPage,
+  section: b => {
+    if (b.dataset.id !== 'family') return settingsPage(b.dataset.id);
+    family = true; render(); focusOn('#title');
+  },
+  menu: () => { go('config'); focusOn('[data-id="family"]'); },
   history: historyPage,
   expand: () => { expanded = true; drawAlarm(); $('#over-title').focus({preventScroll: true}); },
   listen: () => {
@@ -1483,7 +1502,7 @@ document.addEventListener('change', e => {
   if (reveal) for (const field of reveal) $(`#${field}`).type = e.target.checked ? 'text' : 'password';
   if (view === 'settings' && name === 'theme') {
     state.settings.theme = value;
-    return applyTheme();
+    return render();
   }
   if (view !== 'settings' || !['format', 'sound'].includes(name)) return;
   state.settings[name] = value;
@@ -1511,7 +1530,7 @@ document.addEventListener('submit', e => {
     const id = Math.max(-1, ...state.people.map(p => p.id)) + 1;
     state.people.push({id, name});
     close();
-    go('family');
+    family = true; render();
     focusOn(`[data-item="person-${id}"]`);
     toast(`${name} agora faz parte da família`);
   }
