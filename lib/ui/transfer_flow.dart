@@ -97,13 +97,16 @@ Future<void> importFlow(BuildContext context, AppStore store) async {
   );
   if (!confirmed || !context.mounted) return;
 
+  // Na tela de boas-vindas, a importação troca a própria tela: o aviso final
+  // usa o contexto do navegador, que continua montado.
+  final navigator = Navigator.of(context, rootNavigator: true);
   try {
     await store.replaceWith(content);
   } catch (_) {
     if (context.mounted) showMessage(context, 'Não foi possível salvar os dados. Nada foi alterado.');
     return;
   }
-  if (context.mounted) await _afterImport(context, content);
+  if (navigator.mounted) await _afterImport(navigator.context, content);
 }
 
 /// Lê o arquivo e pede a senha se for preciso, até abrir ou a pessoa desistir.

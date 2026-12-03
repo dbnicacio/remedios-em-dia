@@ -92,6 +92,40 @@ void main() {
     );
   });
 
+  group('remédio sem controle de estoque', () {
+    // Uma dose tomada deixa o saldo negativo em quem não controla estoque.
+    Snapshot semEstoque(Snapshot s) => Snapshot(
+      profiles: s.profiles,
+      medicines: [for (final m in s.medicines) m.copyWith(trackStock: false, packSize: 0)],
+      versions: s.versions,
+      records: s.records,
+      stock: {for (final m in s.medicines) m.id: -100},
+      settings: s.settings,
+      categories: s.categories,
+    );
+
+    test('o arquivo exportado abre e continua sem controle de estoque', () async {
+      final original = await decodeBackup(_fixture('prototipo-sem-senha.json'));
+      final text = await encodeBackup(semEstoque(original.snapshot), DateTime(2026, 12, 1, 14, 0));
+      final back = await decodeBackup(text);
+      expect(back.snapshot.medicines.map((m) => m.trackStock), everyElement(isFalse));
+      expect(back.snapshot.stock.values, everyElement(0));
+    });
+
+    test('abre arquivo já exportado pelas versões 1.0.x, com estoque negativo', () async {
+      final root = _json(_fixture('prototipo-sem-senha.json'));
+      for (final m in (root['data'] as Map<String, dynamic>)['meds'] as List) {
+        (m as Map<String, dynamic>)
+          ..['stock'] = -100
+          ..['pack'] = 0
+          ..remove('tracked');
+      }
+      final back = await decodeBackup(jsonEncode(root));
+      expect(back.snapshot.medicines.map((m) => m.trackStock), everyElement(isFalse));
+      expect(back.snapshot.stock.values, everyElement(0));
+    });
+  });
+
   group('arquivos recusados, sem alterar nada', () {
     final cases = <String, String>{
       'texto que não é JSON': 'oi',

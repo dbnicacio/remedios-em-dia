@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/models.dart';
 import '../state/app_store.dart';
+import 'transfer_flow.dart';
 import 'widgets.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -86,6 +87,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             FilledButton(
               onPressed: _saving ? null : _start,
               child: const Text('Continuar'),
+            ),
+            const SizedBox(height: 32),
+            Text(
+              'Já usava o app em outro celular?',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _saving
+                  ? null
+                  : () => importFlow(context, StoreScope.read(context)),
+              icon: const Icon(Icons.file_open_outlined),
+              label: const Text('Importar dados'),
             ),
             const SizedBox(height: 24),
             Text(

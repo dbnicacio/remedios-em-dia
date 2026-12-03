@@ -53,7 +53,9 @@ Future<String> encodeBackup(
       'dose': v.dose,
       'times': [for (final t in v.times) formatMinutes(t)],
       'pack': m.packSize,
-      'stock': s.stock[m.id] ?? 0,
+      // Saldo negativo é contagem defasada (ou remédio sem controle): vai como zero.
+      'stock': m.trackStock ? max(0, s.stock[m.id] ?? 0) : 0,
+      'tracked': m.trackStock,
       'lead': m.leadDays,
       'short': 0,
       'doctor': m.doctor,
@@ -217,7 +219,8 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
       unit: unit,
       doctor: _str(m['doctor'], 60),
       purpose: _str(m['purpose'], 80),
-      trackStock: true,
+      // Arquivos antigos não têm 'tracked': sem tamanho de caixa, não há controle.
+      trackStock: m['tracked'] == null ? _int(m['pack'], 0) > 0 : _flag(m['tracked']),
       packSize: _int(m['pack'], 0),
       leadDays: _int(m['lead'], 1, 60),
       category: _category(m['category'], knownCategories),
@@ -233,7 +236,8 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
         dose: _int(m['dose'], 1),
       ),
     ];
-    stock[id] = _int(m['stock'], 0);
+    // As versões 1.0.x exportavam saldo negativo; aceitar e zerar.
+    stock[id] = max(0, _int(m['stock'], -1000000000000));
   }
   if (medicines.map((m) => m.id).toSet().length != medicines.length) throw const BackupFailure(_damaged);
   final medById = {for (final m in medicines) m.id: m};
