@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Remédios em Dia: alarmes na hora de cada dose, registro de doses e aviso de compra para a família. Os dados ficam só no seu celular.">
 <meta name="theme-color" content="#43269b">
+<link rel="icon" href="img/icone.png">
+<meta property="og:title" content="Remédios em Dia">
+<meta property="og:description" content="O horário de cada remédio, para toda a família.">
+<meta property="og:image" content="https://dbnicacio.github.io/remedios-em-dia/img/destaque.png">
 <title>Remédios em Dia · alarmes e registro de doses para a família</title>
 <style>
   :root{--primary:#43269b;--on-primary:#fff;--soft:#e0dbf8;--on-soft:#24105f;--bg:#eff1f5;--sheet:#fff;--ink:#1a1730;--muted:#4d4a62;--line:#c4c7d3;--taken:#1d6847}
@@ -42,9 +46,9 @@
   .privacy{background:var(--soft);color:var(--on-soft)}
   .privacy .card{background:#fff;color:var(--ink)}
   .privacy .card p{color:var(--muted)}
-  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;align-items:start}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start}
   .shots figure{margin:0;text-align:center}
-  .shots img{width:100%;border-radius:16px;border:1px solid var(--line);background:#fff}
+  .shots img{display:block;width:100%;height:auto;border-radius:18px}
   .shots figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
   .steps{counter-reset:s;display:grid;gap:14px;padding:0;list-style:none}
   .steps li{counter-increment:s;background:var(--sheet);border-radius:16px;padding:16px 16px 16px 64px;position:relative}
@@ -79,10 +83,11 @@
       <h1>Nenhuma dose esquecida, em toda a família.</h1>
       <p class="lead">Alarmes na hora de cada remédio, registro de doses em um toque e aviso de compra antes de acabar. Tudo fica no seu celular: não há conta, não há servidor e nenhum dado é enviado.</p>
       <div class="cta">
-        <a class="btn fill" href="prototipo/">Testar o protótipo</a>
+        <a class="btn fill" href="https://github.com/dbnicacio/remedios-em-dia/releases/latest/download/remedios-em-dia.apk">Baixar para Android</a>
+        <a class="btn" href="prototipo/">Testar o protótipo</a>
         <a class="btn" href="manual/">Ler o manual</a>
       </div>
-      <p class="status">Em preparação para a Google Play. Enquanto isso, o código está aberto para quem quiser testar ou contribuir.</p>
+      <p class="status">Download direto do GitHub, fora da Google Play. Para a maioria dos celulares atuais. <a href="manual/#instalar">Como instalar</a> · <a href="https://github.com/dbnicacio/remedios-em-dia/releases/latest">Outras versões e somas de verificação</a></p>
     </div>
     <div class="phone">
       <img src="img/hoje.png" alt="Tela Hoje do app, com as doses do dia por pessoa e botões Tomei e Pular">
@@ -110,14 +115,14 @@
 <section aria-labelledby="telas-titulo">
   <div class="wrap">
     <h2 id="telas-titulo">Por dentro do app</h2>
-    <p class="sub">Capturas de um aparelho de teste, com dados fictícios.</p>
+    <p class="sub">Telas reais do app, com uma família fictícia.</p>
     <div class="shots">
-      <figure><img src="img/hoje.png" alt="Tela Hoje" loading="lazy"><figcaption>Hoje: doses do dia</figcaption></figure>
-      <figure><img src="img/remedios.png" alt="Tela Remédios com filtros" loading="lazy"><figcaption>Remédios, com busca e filtros</figcaption></figure>
-      <figure><img src="img/compras.png" alt="Tela Compras" loading="lazy"><figcaption>Compras e estoque</figcaption></figure>
-      <figure><img src="img/encerrados.png" alt="Tela Encerrados" loading="lazy"><figcaption>Tratamentos encerrados</figcaption></figure>
-      <figure><img src="img/ajustes.png" alt="Tela Ajustes" loading="lazy"><figcaption>Ajustes: família, alarmes e dados</figcaption></figure>
-      <figure><img src="img/sobre.png" alt="Tela Sobre o app" loading="lazy"><figcaption>Sobre, privacidade e LGPD</figcaption></figure>
+      <figure><img src="img/tela-1-alarme.png" alt="Alarme em tela cheia: na hora certa, o celular avisa" width="1080" height="1920" loading="lazy"></figure>
+      <figure><img src="img/tela-2-hoje.png" alt="Tela Hoje: já tomou? Um toque responde" width="1080" height="1920" loading="lazy"></figure>
+      <figure><img src="img/tela-3-compras.png" alt="Tela Compras: avisa antes de acabar" width="1080" height="1920" loading="lazy"></figure>
+      <figure><img src="img/tela-4-remedios.png" alt="Tela Remédios: cada um com os seus remédios" width="1080" height="1920" loading="lazy"></figure>
+      <figure><img src="img/tela-5-privacidade.png" alt="Tela Ajustes: seus dados ficam no seu celular" width="1080" height="1920" loading="lazy"></figure>
+      <figure><img src="img/tela-6-escuro.png" alt="Tema escuro: letras grandes, claro ou escuro" width="1080" height="1920" loading="lazy"></figure>
     </div>
   </div>
 </section>
@@ -175,7 +180,7 @@
 
 <footer>
   <div class="wrap">
-    <span>Remédios em Dia · versão 1.0.0 · código aberto, licença MIT · criado por Daniel Benchimol Nicácio</span>
+    <span>Remédios em Dia · versão 1.0.2 · código aberto, licença MIT · criado por Daniel Benchimol Nicácio</span>
     <span><a href="politica-de-privacidade.html">Privacidade</a> · <a href="manual/">Manual</a> · <a href="prototipo/">Protótipo</a> · <a href="https://github.com/dbnicacio/remedios-em-dia">GitHub</a> · <a href="https://github.com/dbnicacio/remedios-em-dia/blob/main/LICENSE">Licença</a></span>
   </div>
 </footer>
