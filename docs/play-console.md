@@ -1,5 +1,7 @@
 # Play Console — material pronto para copiar
 
+> **Em espera.** A publicação na Google Play foi adiada: apps de gestão de medicamentos pedem conta de organização, e o projeto é de uma pessoa física. A distribuição é pelo GitHub Releases. Este material fica guardado para o caso de isso mudar.
+
 Pacote: `br.eng.nicacio.app.remediosemdia` · Versão: 1.0.2 (3) · Formato de envio: `app-release.aab`
 
 ## 1. Ficha da loja
@@ -7,22 +9,37 @@ Pacote: `br.eng.nicacio.app.remediosemdia` · Versão: 1.0.2 (3) · Formato de e
 **Nome do app:** Remédios em Dia
 
 **Descrição curta (até 80 caracteres):**
-> Lembra os horários dos remédios da família e registra as doses, sem enviar dados.
+> Alarme na hora do remédio, para toda a família. Sem conta e sem internet.
 
 **Descrição completa:**
-> Remédios em Dia ajuda a família a não esquecer os horários dos remédios.
+> Já tomou o remédio? Com o Remédios em Dia, a família não precisa depender da memória.
 >
-> - Cadastre cada pessoa e os remédios de cada uma, com dose e horários.
-> - Receba um alarme na hora da dose, que repete após 10 e 20 minutos se ninguém responder.
-> - Registre a dose como tomada, pulada ou adiada, direto pela notificação.
-> - Veja o que está para ser tomado hoje e o histórico dos dias anteriores.
-> - Acompanhe o estoque e receba um aviso antes de acabar.
-> - Organize remédios por categoria, anexe a receita se quiser e encerre tratamentos terminados.
-> - Troque de celular com um arquivo protegido por senha.
+> NA HORA CERTA
+> • Alarme em tela cheia, mesmo com o celular bloqueado.
+> • Se ninguém responder, toca de novo depois de 10 e 20 minutos.
+> • Responda com um toque: tomei, pular ou adiar.
 >
-> Seus dados ficam só no seu celular. Não há conta, não há servidor e nenhum dado é enviado.
+> A FAMÍLIA TODA
+> • Cada pessoa com os seus remédios, doses e horários.
+> • O dia em uma só tela e o histórico dos dias anteriores.
+> • Categorias, finalidade, médico que receitou e foto da receita, se você quiser.
 >
-> O app não indica remédios nem doses. Siga sempre a receita e a orientação do médico.
+> SEM SUSTO NA FARMÁCIA
+> • Controle do estoque e aviso antes de o remédio acabar.
+>
+> PRIVACIDADE
+> • Seus dados ficam no seu celular.
+> • Sem conta, sem anúncios, sem acesso à internet.
+> • Troque de celular com um arquivo que você protege por senha.
+>
+> FÁCIL DE LER
+> • Letras grandes, fonte feita para legibilidade, tema claro ou escuro.
+>
+> Código aberto.
+>
+> Aviso: este app não é um dispositivo médico. Ele não diagnostica, não trata e não indica remédios nem doses. Siga sempre a receita e a orientação do seu médico ou farmacêutico.
+
+**Imagens (pasta `docs/loja/`):** `icone-512.png`, `destaque-1024x500.png`, `tela-1-alarme.png` a `tela-6-escuro.png`. Os nomes e remédios das telas são fictícios.
 
 **Categoria:** Saúde e fitness
 
@@ -40,7 +57,7 @@ Pacote: `br.eng.nicacio.app.remediosemdia` · Versão: 1.0.2 (3) · Formato de e
 | Público-alvo | 18 anos ou mais (recomendado: o app é usado por adultos que cadastram a família) |
 | Classificação de conteúdo | Questionário IARC: sem violência, sem conteúdo sexual, sem apostas, sem compras |
 | Notícias | Não |
-| Apps de saúde | Declarar que é um app de lembrete e registro de medicamentos, sem diagnóstico nem indicação de dose |
+| Apps de saúde | Marcar Medical → Medication and Treatment Management (lembrete de medicamentos). Sem diagnóstico, sem indicação de dose, não é dispositivo médico |
 
 ## 3. Segurança dos dados
 
@@ -107,3 +124,11 @@ Justificativa: recriar os alarmes depois que o celular reinicia. Sem isso, as do
 ## 7. Requisitos de fevereiro de 2027
 
 Ver `docs/requisitos-2027.md`.
+
+## 8. Pergunta para o suporte da Play (conta pessoal)
+
+> Olá. Tenho uma conta de desenvolvedor pessoal e quero publicar o app gratuito `br.eng.nicacio.app.remediosemdia`. Ele é um despertador de remédios para uso familiar: a própria pessoa cadastra nome, dose e horários, e o app toca o alarme, registra se a dose foi tomada e avisa quando a quantidade informada está acabando.
+>
+> Ele não diagnostica, não orienta, não sugere remédios nem doses, não verifica interações, não se conecta a médicos, farmácias ou dispositivos, não é dispositivo médico, não tem acesso à internet e não coleta dados.
+>
+> No formulário de apps de saúde, vou declarar "Medication and Treatment Management", por ser um lembrete de medicamentos. A política Play Console Requirements exige conta de organização para "apps de saúde, como apps médicos e de pesquisa com seres humanos". Um lembrete com essas características se enquadra nessa exigência, ou pode ser publicado com conta pessoal?
