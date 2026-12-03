@@ -111,6 +111,7 @@ class AboutScreen extends StatelessWidget {
                 'Este app é distribuído sob a licença $appLicense. O texto completo está no '
                 'arquivo LICENSE do projeto.',
               ),
+              const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),

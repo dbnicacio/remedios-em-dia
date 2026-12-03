@@ -103,7 +103,7 @@ const privacyPolicySections = <PolicySection>[
     PolicyText('Até você apagar. Você pode:'),
     PolicyBullets([
       'excluir uma pessoa, um remédio ou uma receita;',
-      'usar Configurações → Apagar tudo, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;',
+      'usar Ajustes → Seus dados → Apagar tudo, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;',
       'desinstalar o app, o que remove os dados do aparelho.',
     ]),
   ]),

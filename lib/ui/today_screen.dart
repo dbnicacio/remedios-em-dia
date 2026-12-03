@@ -7,7 +7,6 @@ import '../domain/schedule.dart';
 import '../state/app_store.dart';
 import 'medicine_form.dart';
 import 'history_screen.dart';
-import 'preferences_screen.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -49,13 +48,6 @@ class _TodayScreenState extends State<TodayScreen> {
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Configurações',
-            icon: const Icon(Icons.tune),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const PreferencesScreen()),
             ),
           ),
           if (_offset != 0)

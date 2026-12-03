@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../domain/models.dart';
 import '../state/app_store.dart';
-import 'transfer_flow.dart';
-import 'about_screen.dart';
 import 'widgets.dart';
 
-/// Configurações do alarme e do tema, igual ao protótipo. Cada escolha vale na hora.
-class PreferencesScreen extends StatelessWidget {
-  const PreferencesScreen({super.key});
+/// Permissões, teste, formato e som do alarme. Cada escolha vale na hora.
+class AlarmSettingsScreen extends StatelessWidget {
+  const AlarmSettingsScreen({super.key});
 
   static const _formats = [
     (AlarmFormat.full, 'Tela cheia', 'Ocupa a tela e toca até alguém responder.'),
@@ -24,23 +22,23 @@ class PreferencesScreen extends StatelessWidget {
     (AlarmSound.vibrate, 'Só vibrar', 'Sem som. Deixe o celular perto de você.'),
   ];
 
-  static const _themes = [
-    (AppTheme.system, 'Igual ao celular', 'Acompanha o tema do aparelho.'),
-    (AppTheme.light, 'Claro', null),
-    (AppTheme.dark, 'Escuro', null),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
     final s = store.data.settings;
     final theme = Theme.of(context);
+    final permissions = store.permissions;
     final weak = s.format == AlarmFormat.simple || s.sound == AlarmSound.vibrate;
 
     Future<void> change(AppSettings next) => guard(context, () => store.setSettings(next));
 
+    Future<void> ask(Future<void> Function() request) async {
+      await guard(context, request);
+      await store.refresh();
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Configurações')),
+      appBar: AppBar(title: const Text('Alarmes')),
       body: PageList(
         children: [
           Text(
@@ -48,6 +46,51 @@ class PreferencesScreen extends StatelessWidget {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
+          Sheet(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _PermissionRow(
+                  title: 'Notificações',
+                  off: 'Sem elas, nenhum lembrete aparece.',
+                  granted: permissions?.notifications,
+                  onFix: () => ask(store.alarms.requestNotifications),
+                ),
+                const Divider(indent: 56),
+                _PermissionRow(
+                  title: 'Horário exato',
+                  off: 'Sem isso, o alarme pode atrasar.',
+                  granted: permissions?.exact,
+                  onFix: () => ask(store.alarms.requestExact),
+                ),
+                const Divider(indent: 56),
+                _PermissionRow(
+                  title: 'Alarme em tela cheia',
+                  off: 'Sem isso, o alarme toca só como notificação.',
+                  granted: permissions?.fullScreen,
+                  onFix: () => ask(store.alarms.requestFullScreen),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: permissions?.canRing ?? false
+                ? () async {
+                    final ok = await guard(context, store.alarms.scheduleTest);
+                    if (ok && context.mounted) {
+                      showMessage(
+                        context,
+                        'O alarme toca em 10 segundos. Bloqueie o celular '
+                        'para testar a tela cheia.',
+                      );
+                    }
+                  }
+                : null,
+            icon: const Icon(Icons.alarm),
+            label: const Text('Testar alarme'),
+          ),
+          const SizedBox(height: 24),
           _Group(
             title: 'Formato do alarme',
             children: [
@@ -89,75 +132,17 @@ class PreferencesScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 24),
-          _Group(
-            title: 'Tema',
-            children: [
-              for (final (value, label, hint) in _themes)
-                _Option<AppTheme>(
-                  value: value,
-                  selected: s.theme,
-                  label: label,
-                  hint: hint,
-                  onSelected: (v) => change(s.copyWith(theme: v)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
           Text(
-            'Sem resposta, o alarme toca de novo depois de 10 e 20 minutos. O lembrete de '
-            'compra chega às 9h, todo dia, até a compra ser registrada.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 32),
-          Semantics(
-            header: true,
-            child: Text('Trocar de celular', style: theme.textTheme.titleLarge),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Leve pessoas, remédios, histórico e configurações para o celular novo. '
-            'O arquivo contém dados de saúde: não compartilhe e apague as cópias depois.',
+            'O alarme usa o volume de alarme do celular. Sem resposta, toca de novo depois de '
+            '10 e 20 minutos. O lembrete de compra chega às 9h, todo dia, até a compra ser registrada.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () => exportFlow(context, store),
-            child: const Text('Exportar dados'),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => importFlow(context, store),
-            child: const Text('Importar dados'),
-          ),
-          const SizedBox(height: 32),
-          Semantics(
-            header: true,
-            child: Text('Apagar tudo', style: theme.textTheme.titleLarge),
-          ),
-          const SizedBox(height: 8),
           Text(
-            'Apaga pessoas, remédios, histórico, estoque e configurações deste celular. '
-            'Não tem como desfazer.',
+            'Em celulares Xiaomi, Samsung, Motorola e outros, a economia de '
+            'bateria pode bloquear alarmes. Se isso acontecer, deixe este app '
+            'sem restrições de bateria nas configurações do Android.',
             style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
-            onPressed: () => _confirmReset(context, store),
-            child: const Text('Apagar todos os dados'),
-          ),
-          const SizedBox(height: 32),
-          Sheet(
-            padding: EdgeInsets.zero,
-            child: ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: const Text('Sobre o app'),
-              subtitle: const Text('Versão, seus dados, LGPD e licença'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
-              ),
-            ),
           ),
         ],
       ),
@@ -165,34 +150,42 @@ class PreferencesScreen extends StatelessWidget {
   }
 }
 
-/// Pede confirmação explícita. Só depois do "Apagar tudo" os dados são removidos.
-Future<void> _confirmReset(BuildContext context, AppStore store) async {
-  final navigator = Navigator.of(context);
-  final error = Theme.of(context).colorScheme.error;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Apagar todos os dados?'),
-      content: const Text(
-        'Pessoas, remédios, histórico, estoque e configurações serão apagados deste '
-        'celular. Não tem como desfazer. Se quiser guardar uma cópia, exporte antes.',
+class _PermissionRow extends StatelessWidget {
+  const _PermissionRow({
+    required this.title,
+    required this.off,
+    required this.granted,
+    required this.onFix,
+  });
+  final String title;
+  final String off;
+  final bool? granted;
+  final VoidCallback onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final denied = granted == false;
+    return ListTile(
+      minTileHeight: 64,
+      leading: Icon(switch (granted) {
+        null => Icons.hourglass_empty,
+        true => Icons.check_circle_outline,
+        false => Icons.error_outline,
+      }, color: denied ? c.error : c.secondary),
+      title: Text(title),
+      subtitle: Text(
+        granted == null
+            ? 'Verificando…'
+            : denied
+            ? off
+            : 'Permitido',
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: error),
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text('Apagar tudo'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  final done = await guard(context, store.resetAll);
-  if (done) navigator.popUntil((route) => route.isFirst);
+      trailing: denied
+          ? TextButton(onPressed: onFix, child: const Text('Permitir'))
+          : null,
+    );
+  }
 }
 
 class _Group extends StatelessWidget {

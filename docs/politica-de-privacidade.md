@@ -73,7 +73,7 @@ O app **não pede** acesso à internet, à galeria de fotos, aos contatos, à lo
 Até você apagar. Você pode:
 
 - excluir uma pessoa, um remédio ou uma receita;
-- usar **Configurações → Apagar tudo**, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;
+- usar **Ajustes → Seus dados → Apagar tudo**, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;
 - desinstalar o app, o que remove os dados do aparelho.
 
 Os dados não ficam guardados em nenhum outro lugar além do seu celular e dos arquivos de exportação que você mesmo guardar.

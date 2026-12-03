@@ -10,7 +10,7 @@ Aplicativo Android para famílias organizarem os horários dos remédios: alarme
 
 ## Status
 
-Versão 1.0.0, em preparação para publicação na Google Play. Testado no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
+Versão 1.0.1, em preparação para publicação na Google Play. Testado no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
 
 ## Como rodar
 

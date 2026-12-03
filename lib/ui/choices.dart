@@ -38,7 +38,7 @@ Future<T?> chooseOption<T>(
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8 + MediaQuery.paddingOf(sheet).bottom),
       ],
     ),
   ),

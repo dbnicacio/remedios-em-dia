@@ -36,6 +36,7 @@ class _RemediosAppState extends State<RemediosApp> {
     super.initState();
     _opened = widget.store.alarms.opened.listen(_open);
     _mode = _modeOf(widget.store.data.settings.theme);
+    _hadPeople = widget.store.data.profiles.isNotEmpty;
     widget.store.addListener(_onStore);
     final launch = widget.launch;
     if (launch != null && !_isAlarm(launch)) _selectTab(launch);
@@ -49,7 +50,17 @@ class _RemediosAppState extends State<RemediosApp> {
     super.dispose();
   }
 
+  bool _hadPeople = false;
+
   void _onStore() {
+    // Sem ninguém cadastrado, o app volta ao começo: as telas abertas por cima
+    // esconderiam a tela de boas-vindas.
+    final hasPeople = widget.store.data.profiles.isNotEmpty;
+    if (_hadPeople && !hasPeople) {
+      _navigator.currentState?.popUntil((r) => r.isFirst);
+      _tab.value = 0;
+    }
+    _hadPeople = hasPeople;
     final mode = _modeOf(widget.store.data.settings.theme);
     if (mode != _mode) setState(() => _mode = mode);
   }
@@ -129,7 +140,7 @@ class _Home extends StatelessWidget {
     (Icons.today_outlined, Icons.today, 'Hoje'),
     (Icons.medication_outlined, Icons.medication, 'Remédios'),
     (Icons.shopping_bag_outlined, Icons.shopping_bag, 'Compras'),
-    (Icons.people_outline, Icons.people, 'Família'),
+    (Icons.settings_outlined, Icons.settings, 'Ajustes'),
   ];
 
   @override
@@ -138,8 +149,12 @@ class _Home extends StatelessWidget {
     if (store.data.profiles.isEmpty) return const WelcomeScreen();
     final toBuy = medicinesNeedingPurchase(store.data, store.now).length;
 
+    final warn = alarmNeedsAttention(store.permissions);
+
     Widget icon(int index, IconData data) => index == 2 && toBuy > 0
         ? Badge(label: Text('$toBuy'), child: Icon(data))
+        : index == 3 && warn
+        ? Badge(child: Icon(data, semanticLabel: 'Falta uma permissão do alarme'))
         : Icon(data);
 
     return ValueListenableBuilder(

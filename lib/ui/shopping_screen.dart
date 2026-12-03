@@ -349,7 +349,7 @@ class _StockSheetState extends State<_StockSheet> {
         24,
         0,
         24,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
+        sheetBottomPadding(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -489,7 +489,7 @@ class _StockAlertSheetState extends State<_StockAlertSheet> {
                 '${formatDayMonth(f.remindOn!)}, às 9h.';
     }
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(24, 0, 24, sheetBottomPadding(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

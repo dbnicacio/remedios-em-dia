@@ -323,13 +323,20 @@ class PageList extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final side = box.maxWidth > 672 ? (box.maxWidth - 640) / 2 : 16.0;
+      // Um padding explícito anula a margem automática dos botões do sistema.
+      final system = MediaQuery.paddingOf(context).bottom;
       return ListView(
-        padding: EdgeInsets.fromLTRB(side, 8, side, bottom),
+        padding: EdgeInsets.fromLTRB(side, 8, side, bottom + system),
         children: children,
       );
     },
   );
 }
+
+/// Margem inferior do conteúdo de uma folha: sobe com o teclado ou, sem ele,
+/// fica acima dos botões do sistema. O `useSafeArea` da folha não cobre isso.
+double sheetBottomPadding(BuildContext context) =>
+    24 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom;
 
 Future<bool> confirm(
   BuildContext context, {

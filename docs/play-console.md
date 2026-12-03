@@ -1,6 +1,6 @@
 # Play Console — material pronto para copiar
 
-Pacote: `br.app.remedios.remedios_em_dia` · Versão: 1.0.0 (1) · Formato de envio: `app-release.aab`
+Pacote: `br.app.remedios.remedios_em_dia` · Versão: 1.0.1 (2) · Formato de envio: `app-release.aab`
 
 ## 1. Ficha da loja
 
@@ -49,7 +49,7 @@ Declarar exatamente isto:
 - **Coleta de dados:** o app **não coleta** dados. Os dados ficam só no aparelho e não são transmitidos ao desenvolvedor.
 - **Compartilhamento:** **nenhum** dado é compartilhado com terceiros.
 - **Criptografia em trânsito:** não se aplica, porque nada é transmitido. Os dados em repouso são protegidos: receitas cifradas com AES-256-GCM.
-- **Exclusão:** o usuário pode apagar todos os dados dentro do app (Configurações → Apagar tudo) e pode desinstalar o app.
+- **Exclusão:** o usuário pode apagar todos os dados dentro do app (Ajustes → Seus dados → Apagar tudo) e pode desinstalar o app.
 - **Dados de saúde:** o app cadastra informações de medicamentos e doses. Como não há transmissão, a declaração é de processamento apenas no aparelho.
 
 Confira se o Console pede declaração específica para "informações de saúde" mesmo sem coleta. Se pedir, marque que os dados são processados apenas no aparelho.
@@ -70,7 +70,7 @@ Caminho: **Conteúdo do app → Declarações de permissões → Alarmes e lembr
 Justificativa para colar:
 > A função principal do app é tocar um alarme no horário exato de cada dose de medicamento. Sem alarme exato, a dose pode atrasar. O app não usa alarmes para nenhuma outra finalidade.
 
-**Risco:** a Play aceita `USE_EXACT_ALARM` para apps de alarme e calendário. Um app de lembrete de remédio pode ser questionado. Se a declaração for recusada, a alternativa é remover `USE_EXACT_ALARM` e usar apenas `SCHEDULE_EXACT_ALARM`, que o usuário autoriza nas configurações. O app já tem essa tela (aba Família). Essa troca exige uma nova versão.
+**Risco:** a Play aceita `USE_EXACT_ALARM` para apps de alarme e calendário. Um app de lembrete de remédio pode ser questionado. Se a declaração for recusada, a alternativa é remover `USE_EXACT_ALARM` e usar apenas `SCHEDULE_EXACT_ALARM`, que o usuário autoriza nas configurações. O app já tem essa tela (Ajustes → Alarmes). Essa troca exige uma nova versão.
 
 ### 4.3 Recebimento de inicialização (`RECEIVE_BOOT_COMPLETED`)
 
