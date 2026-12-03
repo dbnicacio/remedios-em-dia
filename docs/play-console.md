@@ -1,6 +1,6 @@
 # Play Console — material pronto para copiar
 
-Pacote: `br.app.remedios.remedios_em_dia` · Versão: 1.0.1 (2) · Formato de envio: `app-release.aab`
+Pacote: `br.eng.nicacio.app.remediosemdia` · Versão: 1.0.2 (3) · Formato de envio: `app-release.aab`
 
 ## 1. Ficha da loja
 

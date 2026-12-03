@@ -8,7 +8,7 @@ void main() {
   setUp(() {
     PackageInfo.setMockInitialValues(
       appName: 'Remédios em Dia',
-      packageName: 'br.app.remedios.remedios_em_dia',
+      packageName: 'br.eng.nicacio.app.remediosemdia',
       version: '1.0.0',
       buildNumber: '7',
       buildSignature: '',

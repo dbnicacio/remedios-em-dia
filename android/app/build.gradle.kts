@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "br.app.remedios.remedios_em_dia"
+    namespace = "br.eng.nicacio.app.remediosemdia"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "br.app.remedios.remedios_em_dia"
+        applicationId = "br.eng.nicacio.app.remediosemdia"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

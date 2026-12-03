@@ -1,4 +1,4 @@
-package br.app.remedios.remedios_em_dia
+package br.eng.nicacio.app.remediosemdia
 
 import android.app.KeyguardManager
 import android.app.NotificationManager
