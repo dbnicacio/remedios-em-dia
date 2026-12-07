@@ -1,7 +1,7 @@
 name: remedios_em_dia
 description: "Alarmes de remédios, registro de doses e aviso de compra para a família."
 publish_to: 'none'
-version: 1.0.3+4
+version: 1.0.4+5
 
 environment:
   sdk: ^3.12.2

@@ -40,6 +40,30 @@ class AlarmIntent {
   }
 }
 
+/// Resposta a uma dose pelos botões da notificação. Os mesmos botões aparecem
+/// no relógio pareado, porque o Android copia a notificação com as ações.
+enum DoseAnswer { taken, snooze, skipped }
+
+class DoseAction {
+  const DoseAction(this.id, this.label, this.answer);
+  final String id;
+  final String label;
+  final DoseAnswer answer;
+}
+
+const doseActions = [
+  DoseAction('taken', 'Tomei', DoseAnswer.taken),
+  DoseAction('snooze', 'Adiar 10 min', DoseAnswer.snooze),
+  DoseAction('skipped', 'Pular', DoseAnswer.skipped),
+];
+
+DoseAnswer? doseAnswerFor(String? actionId) {
+  for (final a in doseActions) {
+    if (a.id == actionId) return a.answer;
+  }
+  return null;
+}
+
 /// O que o celular permite hoje para os alarmes.
 class AlarmPermissions {
   const AlarmPermissions({

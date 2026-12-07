@@ -14,7 +14,7 @@ Aplicativo Android para famílias organizarem os horários dos remédios: alarme
 
 ## Status
 
-Versão 1.0.3, distribuída por [GitHub Releases](https://github.com/dbnicacio/remedios-em-dia/releases). Não está na Google Play. Testado no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
+Versão 1.0.4, distribuída por [GitHub Releases](https://github.com/dbnicacio/remedios-em-dia/releases). Não está na Google Play. Testado no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
 
 ## Como rodar
 

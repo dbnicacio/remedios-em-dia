@@ -144,6 +144,25 @@ class AlarmSettingsScreen extends StatelessWidget {
             'sem restrições de bateria nas configurações do Android.',
             style: theme.textTheme.bodyMedium,
           ),
+          const SizedBox(height: 32),
+          Semantics(
+            header: true,
+            child: Text('No relógio', style: theme.textTheme.titleLarge),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Se o celular está pareado com um relógio (Galaxy Watch, Wear OS), o Android costuma '
+            'mostrar o alarme nele também, com os botões Tomei, Adiar e Pular. Essa cópia é feita '
+            'pelo sistema, entre os seus aparelhos: o app não envia nada pela internet.',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No Galaxy Watch, abra o app Galaxy Wearable, toque em Notificações e deixe o '
+            'Remédios em Dia ligado. Depois use Testar alarme, acima: o aviso chega ao relógio '
+            'em 10 segundos. O nome do remédio aparece no relógio.',
+            style: theme.textTheme.bodyMedium,
+          ),
         ],
       ),
     );

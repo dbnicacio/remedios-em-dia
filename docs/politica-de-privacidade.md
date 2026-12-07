@@ -56,6 +56,8 @@ A única saída de dados é a **exportação**, que você inicia. O arquivo de e
 - **só leva as receitas se você escolher isso**, e nesse caso a senha é obrigatória;
 - é entregue ao aplicativo que você escolher pela tela de compartilhamento do Android. Depois disso, a guarda do arquivo é sua.
 
+**Relógio pareado.** Se o seu celular está pareado com um relógio (por exemplo, Galaxy Watch ou outro com Wear OS), o Android pode mostrar nele os alarmes do app, com o nome do remédio e os botões Tomei, Adiar e Pular. Essa cópia é feita pelo sistema do seu celular, entre os seus aparelhos. O app não envia nada pela internet. Para não mostrar no relógio, desligue as notificações do app no aplicativo do relógio (no Galaxy Watch, o Galaxy Wearable).
+
 ## 7. Permissões do aparelho
 
 | Permissão | Para que serve |

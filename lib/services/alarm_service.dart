@@ -17,8 +17,6 @@ import '../domain/ports.dart';
 import '../domain/schedule.dart';
 
 const _portName = 'remedios/changed';
-const _actionTaken = 'taken';
-const _actionSnooze = 'snooze';
 
 /// Fora da faixa gerada pelo banco, para o reagendamento não apagar o teste.
 const _testId = 2000000000;
@@ -36,21 +34,15 @@ Future<void> onBackgroundAction(NotificationResponse response) async {
   final repo = await Repository.open();
   final alarms = AlarmService(repo);
   final slot = intent.slot!;
-  if (response.actionId == _actionTaken) {
-    await repo.record(
-      intent.profileId,
-      slot,
-      intent.medicineIds,
-      DoseStatus.taken,
-    );
-  } else if (response.actionId == _actionSnooze) {
-    await repo.snooze(
-      intent.profileId,
-      slot,
-      DateTime.now().add(snoozeDuration),
-    );
-  } else {
-    return;
+  switch (doseAnswerFor(response.actionId)) {
+    case DoseAnswer.taken:
+      await repo.record(intent.profileId, slot, intent.medicineIds, DoseStatus.taken);
+    case DoseAnswer.skipped:
+      await repo.record(intent.profileId, slot, intent.medicineIds, DoseStatus.skipped);
+    case DoseAnswer.snooze:
+      await repo.snooze(intent.profileId, slot, DateTime.now().add(snoozeDuration));
+    case null:
+      return;
   }
   IsolateNameServer.lookupPortByName(_portName)?.send(null);
   await alarms.silence(intent.profileId, slot);
@@ -297,13 +289,8 @@ class AlarmService implements AlarmScheduler {
   AndroidNotificationDetails _details(PlannedAlarm alarm, AppSettings settings) {
     final style = BigTextStyleInformation(alarm.body);
     const color = Color(0xFF43269B);
-    final isTest = alarm.key == 'test';
-    final actions = isTest
-        ? const <AndroidNotificationAction>[]
-        : const [
-            AndroidNotificationAction(_actionTaken, 'Tomei'),
-            AndroidNotificationAction(_actionSnooze, 'Adiar 10 min'),
-          ];
+    // O teste também leva os botões, para conferir como eles aparecem no relógio.
+    final actions = [for (final a in doseActions) AndroidNotificationAction(a.id, a.label)];
     return switch (alarm.kind) {
       AlarmKind.ring => _ringDetails(alarm.timeout, style, actions, settings),
       AlarmKind.missed => AndroidNotificationDetails(
