@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/repository.dart';
 import '../domain/format.dart';
 import '../domain/models.dart';
 import '../domain/schedule.dart';

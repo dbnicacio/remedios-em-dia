@@ -244,6 +244,10 @@ class PlannedAlarm {
 const snoozeDuration = Duration(minutes: 10);
 const doseStages = 4;
 const buyDays = 7;
+
+/// Dias anteriores que podem ser consultados e corrigidos na tela Hoje.
+const historyDays = 30;
+
 const _buyHour = 9;
 const _horizonDays = 30;
 const _repeatDays = 3;
@@ -276,6 +280,35 @@ String dosePayload(int profileId, DateTime slot, List<int> medicines) =>
       'm': medicines,
     });
 
+/// Próxima dose dos remédios que não têm nenhuma até [horizon], como os de
+/// intervalo longo. Sem isso, eles ficariam sem alarme até alguém abrir o app.
+Iterable<DoseGroup> _nextBeyond(
+  Snapshot s,
+  List<DoseGroup> near,
+  DateTime now,
+  DateTime horizon,
+) {
+  final covered = {
+    for (final g in near)
+      for (final e in g.pending)
+        if (e.at.isAfter(now)) e.medicine.id,
+  };
+  // O maior intervalo aceito é de 365 dias.
+  final limit = addDays(horizon, 366);
+  final found = <(int, String), DoseGroup>{};
+  for (final m in s.medicines) {
+    if (m.archived || covered.contains(m.id)) continue;
+    final versions = s.versions[m.id] ?? const <ScheduleVersion>[];
+    for (final next in slotsFor(versions, horizon, limit).take(1)) {
+      final end = next.at.add(const Duration(minutes: 1));
+      for (final g in groupsBetween(s, next.at, end)) {
+        found[(g.profile.id, slotKey(g.at))] = g;
+      }
+    }
+  }
+  return found.values;
+}
+
 /// Calcula todos os alarmes que deveriam estar agendados agora.
 ///
 /// Cada dose toca no horário, repete depois de 10 e 20 minutos e, aos 30,
@@ -290,11 +323,10 @@ List<PlannedAlarm> planAlarms(Snapshot s, DateTime now) {
   final repeatUntil = now.add(const Duration(days: _repeatDays));
   final rings = <PlannedAlarm>[];
 
-  for (final group in groupsBetween(
-    s,
-    now.subtract(const Duration(days: 1)),
-    horizon,
-  )) {
+  final near = groupsBetween(s, now.subtract(const Duration(days: 1)), horizon);
+  final far = _nextBeyond(s, near, now, horizon);
+
+  for (final group in [...near, ...far]) {
     // Pausar também interrompe as repetições de uma dose que já tocou.
     final pending = group.pending
         .where(
@@ -319,7 +351,9 @@ List<PlannedAlarm> planAlarms(Snapshot s, DateTime now) {
               ]),
             )
             as Map<String, dynamic>;
-    final repeats = base.isBefore(repeatUntil);
+    // Uma dose distante pode tocar sem ninguém ter aberto o app: já vai com as
+    // repetições.
+    final repeats = base.isBefore(repeatUntil) || !group.at.isBefore(horizon);
 
     for (var stage = 0; stage < (repeats ? doseStages : 1); stage++) {
       final at = base.add(Duration(minutes: 10 * stage));
