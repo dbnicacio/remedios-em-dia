@@ -25,6 +25,10 @@ const commonCategories = <String>[
   'Vitamina ou suplemento',
 ];
 
+/// Sugeridas só para pets. Ficam fora de [commonCategories] para não recusar
+/// uma categoria que alguém já tenha criado com o mesmo nome.
+const petCategories = <String>['Vermífugo', 'Antipulgas e carrapatos'];
+
 const maxCategoryLength = 30;
 
 enum CategoryProblem { empty, tooLong, duplicate }

@@ -16,12 +16,30 @@ import '../domain/text.dart';
 /// Formato do arquivo de troca de celular. É o mesmo do protótipo HTML: um
 /// arquivo gerado por um serve no outro.
 const backupApp = 'remedios-em-dia';
-const backupVersion = 1;
+///
+/// A versão 2 só é gravada quando o arquivo tem algo que um app antigo leria
+/// errado. Nos outros casos, continua na 1, que os apps antigos abrem.
+const backupVersion = 2;
 const _iterations = 600000;
 const _minPassword = 8;
 
 const _damaged = 'O arquivo está incompleto ou danificado. Exporte de novo no celular antigo.';
-final _aad = utf8.encode('$backupApp|$backupVersion');
+/// A versão entra na criptografia: cada arquivo é lido com a que foi gravada.
+List<int> _aad(int version) => utf8.encode('$backupApp|$version');
+
+int _versionFor(Snapshot s) {
+  final petOnly = {
+    for (final c in petCategories)
+      if (!s.categories.any((mine) => foldText(mine) == foldText(c))) foldText(c),
+  };
+  final needsNew =
+      s.profiles.any((p) => p.kind != ProfileKind.person) ||
+      s.medicines.any((m) => petOnly.contains(foldText(m.category))) ||
+      s.versions.values.any(
+        (list) => list.isNotEmpty && (list.last.kind != RepeatKind.daily || list.last.paused),
+      );
+  return needsNew ? backupVersion : 1;
+}
 
 String _hhmm(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
 String _two(int n) => n.toString().padLeft(2, '0');
@@ -109,7 +127,13 @@ Future<String> encodeBackup(
   final nextId = s.medicines.fold<int>(0, (a, m) => m.id > a ? m.id : a) + 1;
   final data = <String, Object?>{
     'people': [
-      for (final p in s.profiles) {'id': p.id, 'name': p.name, 'color': p.color},
+      for (final p in s.profiles)
+        {
+          'id': p.id,
+          'name': p.name,
+          'color': p.color,
+          if (p.kind != ProfileKind.person) 'kind': p.kind.name,
+        },
     ],
     'categories': s.categories,
     'meds': meds,
@@ -132,11 +156,12 @@ Future<String> encodeBackup(
     ];
   }
   final exportedAt = '${isoDay(today)}T${_hhmm(now)}';
+  final version = _versionFor(s);
 
   if (password == null) {
     return const JsonEncoder.withIndent(' ').convert({
       'app': backupApp,
-      'version': backupVersion,
+      'version': version,
       'exportedAt': exportedAt,
       'data': data,
     });
@@ -146,11 +171,11 @@ Future<String> encodeBackup(
   }
   final plain = jsonEncode({
     'app': backupApp,
-    'version': backupVersion,
+    'version': version,
     'exportedAt': exportedAt,
     'data': data,
   });
-  return _seal(plain, password);
+  return _seal(plain, password, version);
 }
 
 /// Lê o arquivo. Um arquivo protegido sem [password] lança [PasswordRequired].
@@ -164,15 +189,17 @@ Future<BackupContent> decodeBackup(String text, {String? password}) async {
     throw const BackupFailure('Este arquivo veio de uma versão mais nova. Atualize o app e tente de novo.');
   }
 
+  if (version != 1 && version != backupVersion) throw const BackupFailure(_damaged);
+
   Map<String, dynamic> content;
   if (root.containsKey('encrypted')) {
     if (password == null) throw PasswordRequired();
-    final plain = await _open(_object(root['encrypted']), password);
+    final plain = await _open(_object(root['encrypted']), password, version as int);
     content = _object(_parse(plain));
   } else {
     content = root;
   }
-  if (content['version'] != backupVersion) throw const BackupFailure(_damaged);
+  if (content['version'] != version) throw const BackupFailure(_damaged);
   return _build(content, encrypted: root.containsKey('encrypted'));
 }
 
@@ -188,6 +215,7 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
       name: _str(p['name'], 40, min: 1),
       // Arquivos antigos e do protótipo não têm cor.
       color: p['color'] == null ? 0 : _int(p['color'], 0),
+      kind: _profileKind(p['kind']),
     ),
   ];
   final personIds = {for (final p in people) p.id};
@@ -202,7 +230,9 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
     if (categoryProblem(name, custom) != null) throw const BackupFailure(_damaged);
     custom.add(name);
   }
-  final knownCategories = {for (final c in [...commonCategories, ...custom]) foldText(c)};
+  final knownCategories = {
+    for (final c in [...commonCategories, ...petCategories, ...custom]) foldText(c),
+  };
 
   final medicines = <Medicine>[];
   final versions = <int, List<ScheduleVersion>>{};
@@ -390,7 +420,7 @@ int takenFor(BackupContent r, int medicineId) => r.snapshot.records
 
 // Criptografia: PBKDF2-HMAC-SHA256 e AES-256-GCM, como no protótipo.
 
-Future<String> _seal(String plain, String password) async {
+Future<String> _seal(String plain, String password, int version) async {
   final rnd = Random.secure();
   final salt = List<int>.generate(16, (_) => rnd.nextInt(256));
   final nonce = List<int>.generate(12, (_) => rnd.nextInt(256));
@@ -399,11 +429,11 @@ Future<String> _seal(String plain, String password) async {
     utf8.encode(plain),
     secretKey: key,
     nonce: nonce,
-    aad: _aad,
+    aad: _aad(version),
   );
   return jsonEncode({
     'app': backupApp,
-    'version': backupVersion,
+    'version': version,
     'encrypted': {
       'kdf': 'PBKDF2-SHA256',
       'cipher': 'AES-256-GCM',
@@ -415,7 +445,7 @@ Future<String> _seal(String plain, String password) async {
   });
 }
 
-Future<String> _open(Map<String, dynamic> e, String password) async {
+Future<String> _open(Map<String, dynamic> e, String password, int version) async {
   if (e['kdf'] != 'PBKDF2-SHA256' || e['cipher'] != 'AES-256-GCM' || e['iterations'] != _iterations) {
     throw const BackupFailure(_damaged);
   }
@@ -429,7 +459,7 @@ Future<String> _open(Map<String, dynamic> e, String password) async {
     mac: Mac(data.sublist(data.length - 16)),
   );
   try {
-    final clear = await AesGcm.with256bits().decrypt(box, secretKey: key, aad: _aad);
+    final clear = await AesGcm.with256bits().decrypt(box, secretKey: key, aad: _aad(version));
     return utf8.decode(clear);
   } on SecretBoxAuthenticationError {
     throw const BackupFailure('Senha incorreta, ou o arquivo está danificado. Nada foi alterado.');
@@ -475,6 +505,14 @@ List<int> _timesOf(Object? v) {
 RepeatKind _repeatKind(Object? v) {
   if (v == null) return RepeatKind.daily;
   for (final k in RepeatKind.values) {
+    if (k.name == v) return k;
+  }
+  throw const BackupFailure(_damaged);
+}
+
+ProfileKind _profileKind(Object? v) {
+  if (v == null) return ProfileKind.person;
+  for (final k in ProfileKind.values) {
     if (k.name == v) return k;
   }
   throw const BackupFailure(_damaged);

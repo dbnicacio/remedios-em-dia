@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../domain/models.dart';
+import '../domain/wording.dart';
 import 'theme.dart';
 
 Duration motion(BuildContext context, [int ms = 220]) =>
@@ -192,6 +193,11 @@ class Sheet extends StatelessWidget {
   );
 }
 
+/// Fonte do celular bem ampliada: as telas trocam o que fica lado a lado.
+bool hasLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
+
+IconData profileIcon(ProfileKind kind) => kind.isPet ? Icons.pets : Icons.person;
+
 class PersonLabel extends StatelessWidget {
   const PersonLabel(this.profile, {super.key});
   final Profile profile;
@@ -202,7 +208,7 @@ class PersonLabel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.person, size: 20, color: color),
+        Icon(profileIcon(profile.kind), size: 20, color: color),
         const SizedBox(width: 4),
         Flexible(
           child: Text(

@@ -290,7 +290,9 @@ class AlarmService implements AlarmScheduler {
     final style = BigTextStyleInformation(alarm.body);
     const color = Color(0xFF43269B);
     // O teste também leva os botões, para conferir como eles aparecem no relógio.
-    final actions = [for (final a in doseActions) AndroidNotificationAction(a.id, a.label)];
+    final actions = [
+      for (final a in doseActionsFor(alarm.profileKind)) AndroidNotificationAction(a.id, a.label),
+    ];
     return switch (alarm.kind) {
       AlarmKind.ring => _ringDetails(alarm.timeout, style, actions, settings),
       AlarmKind.missed => AndroidNotificationDetails(

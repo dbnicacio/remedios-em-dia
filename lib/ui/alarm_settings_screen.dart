@@ -152,7 +152,7 @@ class AlarmSettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Se o celular está pareado com um relógio (Galaxy Watch, Wear OS), o Android costuma '
-            'mostrar o alarme nele também, com os botões Tomei, Adiar e Pular. Essa cópia é feita '
+            'mostrar o alarme nele também, com os botões Tomei (Dei, no caso dos pets), Adiar e Pular. Essa cópia é feita '
             'pelo sistema, entre os seus aparelhos: o app não envia nada pela internet.',
             style: theme.textTheme.bodyMedium,
           ),

@@ -9,8 +9,10 @@ class HistoryEntry {
     required this.status,
     required this.time,
     required this.recordedAt,
+    this.kind = ProfileKind.person,
   });
 
+  final ProfileKind kind;
   final String person;
   final String medicine;
   final DoseStatus status;
@@ -32,30 +34,37 @@ class HistoryDay {
 /// As de hoje ficam na tela Hoje, então não aparecem aqui.
 List<HistoryDay> historyByDay(Snapshot s, DateTime today) {
   final limit = dateOnly(today);
-  final byDay = <DateTime, List<HistoryEntry>>{};
+  final byDay = <DateTime, List<DoseRecord>>{};
   for (final r in s.records) {
     final day = dateOnly(r.scheduledAt);
-    if (!day.isBefore(limit)) continue;
+    if (day.isBefore(limit)) byDay.putIfAbsent(day, () => []).add(r);
+  }
+  final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
+  return [
+    for (final day in days)
+      if (historyOfDay(s, day, byDay[day]!) case final d when d.entries.isNotEmpty) d,
+  ];
+}
+
+/// As doses [records] de um [day], na ordem do horário previsto. Os nomes vêm
+/// de [s]; registro de remédio que não existe mais fica de fora.
+HistoryDay historyOfDay(Snapshot s, DateTime day, List<DoseRecord> records) {
+  final entries = <HistoryEntry>[];
+  for (final r in records) {
     final medicine = s.medicine(r.medicineId);
     if (medicine == null) continue;
     final person = s.profile(medicine.profileId);
     if (person == null) continue;
-    byDay.putIfAbsent(day, () => []).add(HistoryEntry(
+    entries.add(HistoryEntry(
       person: person.name,
+      kind: person.kind,
       medicine: medicine.fullName,
       status: r.status,
       time: _hhmm(r.scheduledAt),
       recordedAt: _hhmm(r.recordedAt),
     ));
   }
-  final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
-  return [
-    for (final day in days)
-      HistoryDay(
-        day: day,
-        entries: byDay[day]!..sort((a, b) => a.time.compareTo(b.time)),
-      ),
-  ];
+  return HistoryDay(day: dateOnly(day), entries: entries..sort((a, b) => a.time.compareTo(b.time)));
 }
 
 String _hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';

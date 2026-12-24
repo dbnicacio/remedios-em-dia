@@ -117,8 +117,8 @@ class AppStore extends ChangeNotifier with WidgetsBindingObserver {
 
   // Perfis
 
-  Future<int> addProfile(String name, int color) async {
-    final id = await _repo.addProfile(name, color);
+  Future<int> addProfile(String name, int color, {ProfileKind kind = ProfileKind.person}) async {
+    final id = await _repo.addProfile(name, color, kind: kind);
     await _reload();
     return id;
   }
@@ -217,6 +217,8 @@ class AppStore extends ChangeNotifier with WidgetsBindingObserver {
   bool isPaused(Medicine m) => data.versions[m.id]?.lastOrNull?.paused ?? false;
 
   // Doses
+
+  Future<List<DoseRecord>> recordsOn(DateTime day) => _repo.recordsOn(day);
 
   Future<void> record(
     int profileId,

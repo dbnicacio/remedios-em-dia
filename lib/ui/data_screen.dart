@@ -31,7 +31,7 @@ class DataScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Leve pessoas, remédios, histórico e configurações para o celular novo. '
+            'Leve pessoas, pets, remédios, histórico e configurações para o celular novo. '
             'O arquivo contém dados de saúde: não compartilhe e apague as cópias depois.',
             style: theme.textTheme.bodyMedium,
           ),
@@ -52,7 +52,7 @@ class DataScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Apaga pessoas, remédios, histórico, estoque e configurações deste celular. '
+            'Apaga pessoas, pets, remédios, histórico, estoque e configurações deste celular. '
             'Não tem como desfazer.',
             style: theme.textTheme.bodyMedium,
           ),
@@ -77,7 +77,7 @@ Future<void> _confirmReset(BuildContext context, AppStore store) async {
     builder: (dialogContext) => AlertDialog(
       title: const Text('Apagar todos os dados?'),
       content: const Text(
-        'Pessoas, remédios, histórico, estoque e configurações serão apagados deste '
+        'Pessoas, pets, remédios, histórico, estoque e configurações serão apagados deste '
         'celular. Não tem como desfazer. Se quiser guardar uma cópia, exporte antes.',
       ),
       actions: [

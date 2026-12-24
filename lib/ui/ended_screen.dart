@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../domain/format.dart';
+import '../domain/wording.dart';
 import '../domain/treatment.dart';
 import '../domain/usecases/treatment_usecases.dart';
 import '../state/app_store.dart';
@@ -228,8 +229,7 @@ class _EndedRow extends StatelessWidget {
       context,
       title: 'Usar ${entry.medicine.fullName} de novo?',
       message:
-          'Só tome de novo com orientação médica. Uma receita antiga pode não servir para agora, '
-          'e o médico pode ter mudado a dose ou o remédio.\n\n'
+          '${entry.profile.kind.reuseWarning}\n\n'
           'O app copia nome, dose, horários e detalhes. A receita não é copiada, e o estoque '
           'começa vazio.',
       action: 'Copiar e conferir',

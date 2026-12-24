@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../domain/format.dart';
 import '../domain/models.dart';
 import '../domain/schedule.dart';
+import '../domain/wording.dart';
 import '../state/app_store.dart';
 import 'theme.dart';
 import 'today_screen.dart';
@@ -72,6 +73,12 @@ class _AlarmScreenState extends State<AlarmScreen> {
     final group = _group(store);
     final pending = group?.pending ?? const <DoseEntry>[];
     final time = widget.intent.slot ?? store.now;
+    // Com fonte grande, só o botão principal fica fixo: os outros entram na
+    // rolagem, para a dose continuar à vista.
+    final large = hasLargeText(context);
+    final actions = _isTest || pending.isEmpty
+        ? const <Widget>[]
+        : _actions(store, group!, pending);
 
     return PopScope(
       canPop: false,
@@ -126,15 +133,17 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                 padding: const EdgeInsets.only(bottom: 20),
                                 child: Row(
                                   children: [
-                                    Pocket(
-                                      unit: e.medicine.unit,
-                                      color: personColor(
-                                        context,
-                                        group!.profile.color,
+                                    if (!large) ...[
+                                      Pocket(
+                                        unit: e.medicine.unit,
+                                        color: personColor(
+                                          context,
+                                          group!.profile.color,
+                                        ),
+                                        size: 72,
                                       ),
-                                      size: 72,
-                                    ),
-                                    const SizedBox(width: 16),
+                                      const SizedBox(width: 16),
+                                    ],
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -164,12 +173,12 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                                   onPressed: _busy
                                                       ? null
                                                       : () => _single(
-                                                          group,
+                                                          group!,
                                                           e,
                                                           DoseStatus.taken,
                                                         ),
-                                                  child: const Text(
-                                                    'Tomei só este',
+                                                  child: Text(
+                                                    group!.profile.kind.doneOnly,
                                                   ),
                                                 ),
                                                 TextButton(
@@ -190,6 +199,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                   ],
                                 ),
                               ),
+                          if (large) ...actions.skip(1),
                         ],
                       ),
                     ),
@@ -202,8 +212,10 @@ class _AlarmScreenState extends State<AlarmScreen> {
                         onPressed: _close,
                         child: Text(_isTest ? 'Parar teste' : 'Fechar'),
                       )
+                    else if (large)
+                      actions.first
                     else
-                      ..._actions(store, group!, pending),
+                      ...actions,
                   ],
                 ),
               ),
@@ -244,7 +256,9 @@ class _AlarmScreenState extends State<AlarmScreen> {
                 ),
               ),
         child: Text(
-          pending.length == 1 ? 'Tomei' : 'Tomei os ${pending.length}',
+          pending.length == 1
+              ? group.profile.kind.done
+              : group.profile.kind.doneAll(pending.length),
         ),
       ),
       gap,

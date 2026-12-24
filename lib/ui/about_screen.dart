@@ -41,9 +41,9 @@ class AboutScreen extends StatelessWidget {
             title: 'O que é',
             children: [
               const _Text(
-                'Lembra os horários dos remédios de cada pessoa da família e registra as '
+                'Lembra os horários dos remédios de cada pessoa da família e dos pets e registra as '
                 'doses tomadas. Não indica remédio nem dose: siga a receita e a orientação '
-                'do médico.',
+                'do médico ou do veterinário.',
               ),
             ],
           ),
@@ -63,7 +63,7 @@ class AboutScreen extends StatelessWidget {
                 'O backup automático do Android está desligado. Os dados não vão para a nuvem.',
               ),
               const _Bullet(
-                'Apagar tudo remove pessoas, remédios, histórico, receitas e configurações.',
+                'Apagar tudo remove pessoas, pets, remédios, histórico, receitas e configurações.',
               ),
             ],
           ),

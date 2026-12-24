@@ -1,7 +1,7 @@
 /// Política de privacidade mostrada dentro do app. O texto é o mesmo de
 /// `docs/politica-de-privacidade.md`; o teste em `test/ui/privacy_policy_test.dart`
 /// garante que os dois não divergem. Ao mudar um, mude o outro.
-const privacyPolicyDate = '2 de dezembro de 2026';
+const privacyPolicyDate = '24 de dezembro de 2026';
 const privacyPolicyContact = 'contato@nicacio.eng.br';
 
 sealed class PolicyBlock {
@@ -46,8 +46,8 @@ const privacyPolicySections = <PolicySection>[
   PolicySection('Quais dados são tratados', [
     PolicyText('Tudo o que você digita ou escolhe no app, por exemplo:'),
     PolicyBullets([
-      'Pessoas: nome, cor escolhida na tela e o vínculo com os remédios.',
-      'Remédios: nome, concentração, tipo, quantidade por dose, horários, datas de início e de término, dias da semana, finalidade, médico que receitou, instruções, categoria e estoque.',
+      'Pessoas e pets: nome, se é pessoa ou pet, cor escolhida na tela e o vínculo com os remédios.',
+      'Remédios: nome, concentração, tipo, quantidade por dose, horários, datas de início e de término, dias da semana, finalidade, médico ou veterinário que receitou, instruções, categoria e estoque.',
       'Doses: o registro de cada dose tomada, pulada ou adiada.',
       'Receitas: foto ou arquivo PDF da receita, se você anexar. É opcional.',
       'Configurações: formato e som do alarme e tema do aparelho.',
@@ -105,8 +105,8 @@ const privacyPolicySections = <PolicySection>[
   PolicySection('Por quanto tempo os dados ficam guardados', [
     PolicyText('Até você apagar. Você pode:'),
     PolicyBullets([
-      'excluir uma pessoa, um remédio ou uma receita;',
-      'usar Ajustes → Seus dados → Apagar tudo, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;',
+      'excluir uma pessoa, um pet, um remédio ou uma receita;',
+      'usar Ajustes → Seus dados → Apagar tudo, que remove pessoas, pets, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;',
       'desinstalar o app, o que remove os dados do aparelho.',
     ]),
   ]),

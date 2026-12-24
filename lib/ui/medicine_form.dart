@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../domain/format.dart';
 import '../domain/medicine_summary.dart';
 import '../domain/models.dart';
+import '../domain/wording.dart';
 import '../domain/receipt_rules.dart';
 import '../domain/schedule.dart';
 import '../domain/usecases/treatment_usecases.dart';
@@ -23,11 +24,6 @@ Future<void> openMedicineForm(
 }) => Navigator.of(context).push(
   MaterialPageRoute(builder: (_) => MedicineForm(medicine: medicine, template: template)),
 );
-
-/// Cuidado mostrado para antibióticos. Não repete em todo cadastro.
-const _antibioticNote =
-    'Tome até o fim do tratamento, nos horários certos, mesmo se melhorar antes. '
-    'Qualquer problema, fale com o médico.';
 
 class MedicineForm extends StatefulWidget {
   const MedicineForm({super.key, this.medicine, this.template});
@@ -80,6 +76,10 @@ class _MedicineFormState extends State<MedicineForm> {
   bool _submitted = false;
 
   bool get _editing => widget.medicine != null;
+
+  /// Pessoa ou pet: muda os textos e as categorias sugeridas.
+  ProfileKind get _profileKind =>
+      StoreScope.read(context).data.profile(_profileId)?.kind ?? ProfileKind.person;
 
   /// A quantidade inicial é pedida ao cadastrar ou ao ligar o controle.
   bool get _asksStock =>
@@ -463,6 +463,51 @@ class _MedicineFormState extends State<MedicineForm> {
     _update(() => end ? _end = picked : _start = picked);
   }
 
+  /// Quantidade e tipo, lado a lado; um sobre o outro com fonte grande.
+  Widget _doseFields(ThemeData theme) {
+    final amount = TextFormField(
+      controller: _dose,
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+      ),
+      decoration: InputDecoration(
+        labelText: _profileKind.doseAmount,
+      ),
+      validator: _positive,
+    );
+    final unit = DropdownButtonFormField<DoseUnit>(
+      initialValue: _unit,
+      isExpanded: true,
+      style: theme.textTheme.bodyLarge,
+      decoration: const InputDecoration(labelText: 'Tipo'),
+      items: [
+        for (final u in DoseUnit.values)
+          DropdownMenuItem(
+            value: u,
+            child: Text(
+              u.singular[0].toUpperCase() +
+                  u.singular.substring(1),
+            ),
+          ),
+      ],
+      onChanged: (u) => _update(() => _unit = u!),
+    );
+    if (hasLargeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [amount, const SizedBox(height: 16), unit],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 2, child: amount),
+        const SizedBox(width: 12),
+        Expanded(flex: 3, child: unit),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = StoreScope.of(context);
@@ -607,51 +652,13 @@ class _MedicineFormState extends State<MedicineForm> {
                           : null,
                     ),
                     gap,
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: TextFormField(
-                            controller: _dose,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            decoration: const InputDecoration(
-                              labelText: 'Quanto tomar',
-                            ),
-                            validator: _positive,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          flex: 3,
-                          child: DropdownButtonFormField<DoseUnit>(
-                            initialValue: _unit,
-                            isExpanded: true,
-                            style: theme.textTheme.bodyLarge,
-                            decoration: const InputDecoration(labelText: 'Tipo'),
-                            items: [
-                              for (final u in DoseUnit.values)
-                                DropdownMenuItem(
-                                  value: u,
-                                  child: Text(
-                                    u.singular[0].toUpperCase() +
-                                        u.singular.substring(1),
-                                  ),
-                                ),
-                            ],
-                            onChanged: (u) => _update(() => _unit = u!),
-                          ),
-                        ),
-                      ],
-                    ),
+                    _doseFields(theme),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
                       child: Text(
                         _unit == DoseUnit.tablet
                             ? 'De cada vez. Para meio comprimido, digite 0,5'
-                            : 'Quanto tomar de cada vez.',
+                            : '${_profileKind.doseAmount} de cada vez.',
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
@@ -737,8 +744,8 @@ class _MedicineFormState extends State<MedicineForm> {
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: const Text('Avisar quando precisar comprar'),
-                          subtitle: const Text(
-                            'O estoque diminui a cada dose marcada como tomada.',
+                          subtitle: Text(
+                            'O estoque diminui a cada dose marcada como ${_profileKind.recordedDose}.',
                           ),
                           value: _trackStock,
                           onChanged: (on) => _update(() => _trackStock = on),
@@ -766,7 +773,11 @@ class _MedicineFormState extends State<MedicineForm> {
                         const SizedBox(height: 8),
                         OutlinedButton(
                           onPressed: () async {
-                            final picked = await pickCategory(context, current: _category);
+                            final picked = await pickCategory(
+                              context,
+                              current: _category,
+                              pet: _profileKind.isPet,
+                            );
                             if (picked != null && mounted) {
                               _update(() => _category = picked);
                             }
@@ -793,7 +804,7 @@ class _MedicineFormState extends State<MedicineForm> {
                           Sheet(
                             color: theme.colorScheme.tertiaryContainer,
                             child: Text(
-                              _antibioticNote,
+                              _profileKind.antibioticNote,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onTertiaryContainer,
                               ),
@@ -826,8 +837,8 @@ class _MedicineFormState extends State<MedicineForm> {
                           controller: _doctor,
                           maxLength: 60,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Médico que receitou',
+                          decoration: InputDecoration(
+                            labelText: _profileKind.prescriber,
                             counterText: '',
                           ),
                         ),
@@ -838,11 +849,9 @@ class _MedicineFormState extends State<MedicineForm> {
                           minLines: 2,
                           maxLines: 4,
                           textCapitalization: TextCapitalization.sentences,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Instruções',
-                            helperText:
-                                'Aparecem no alarme. Exemplo: tomar depois do '
-                                'almoço',
+                            helperText: _profileKind.notesExample,
                           ),
                         ),
                         gap,
@@ -912,8 +921,8 @@ class _MedicineFormState extends State<MedicineForm> {
         TextFormField(
           controller: _every,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Tomar a cada',
+          decoration: InputDecoration(
+            labelText: _profileKind.doseEvery,
             suffixText: 'dias',
             helperText:
                 'Contando da data de início. Digite 2 para dia sim, dia não.',
@@ -989,8 +998,8 @@ class _MedicineFormState extends State<MedicineForm> {
                 if (_fromTomorrow)
                   'As doses de hoje não mudam.'
                 else
-                  'Confira se a próxima dose não repete uma que já foi tomada '
-                      'hoje.',
+                  'Confira se a próxima dose não repete uma que já foi '
+                      '${_profileKind.recordedDose} hoje.',
                 if (next != null)
                   'Primeira dose com a mudança: ${formatDayMonth(next.at)}, '
                       'às ${formatTime(next.at)}.',

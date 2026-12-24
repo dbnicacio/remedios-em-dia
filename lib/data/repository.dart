@@ -23,11 +23,11 @@ class Repository implements AppRepository {
     final db = await f.openDatabase(
       file,
       options: OpenDatabaseOptions(
-        version: 4,
+        version: 5,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, _) async {
           final batch = db.batch();
-          for (final sql in [..._schema, _settingsTable]) {
+          for (final sql in [..._schema, _settingsTable, _v5Profiles]) {
             batch.execute(sql);
           }
           await batch.commit(noResult: true);
@@ -46,6 +46,8 @@ class Repository implements AppRepository {
               await db.execute(sql);
             }
           }
+          // Versão 5: pets. Quem já existe continua sendo pessoa.
+          if (oldVersion < 5) await db.execute(_v5Profiles);
         },
       ),
     );
@@ -53,6 +55,9 @@ class Repository implements AppRepository {
   }
 
   Future<void> close() => _db.close();
+
+  static const _v5Profiles =
+      "ALTER TABLE profiles ADD COLUMN kind TEXT NOT NULL DEFAULT 'person'";
 
   static const _settingsTable = '''CREATE TABLE IF NOT EXISTS settings(
       key TEXT PRIMARY KEY,
@@ -127,6 +132,25 @@ class Repository implements AppRepository {
       bytes INTEGER NOT NULL)''',
   ];
 
+  static DoseRecord _record(Map<String, Object?> r) => DoseRecord(
+    medicineId: r['medicine_id'] as int,
+    scheduledAt: DateTime.parse(r['scheduled_at'] as String),
+    status: DoseStatus.values.byName(r['status'] as String),
+    dose: r['dose'] as int,
+    recordedAt: DateTime.fromMillisecondsSinceEpoch(r['recorded_at'] as int),
+  );
+
+  @override
+  Future<List<DoseRecord>> recordsOn(DateTime day) async {
+    final start = dateOnly(day);
+    final rows = await _db.query(
+      'records',
+      where: 'scheduled_at >= ? AND scheduled_at < ?',
+      whereArgs: [slotKey(start), slotKey(addDays(start, 1))],
+    );
+    return [for (final r in rows) _record(r)];
+  }
+
   @override
   Future<Snapshot> load({DateTime? now}) async {
     final since = slotKey(
@@ -171,6 +195,7 @@ class Repository implements AppRepository {
             id: r['id'] as int,
             name: r['name'] as String,
             color: r['color'] as int,
+            kind: _enumOr(ProfileKind.values, r['kind'] as String?, ProfileKind.person),
           ),
       ],
       medicines: [
@@ -202,18 +227,7 @@ class Repository implements AppRepository {
           ),
       },
       versions: versions,
-      records: [
-        for (final r in records)
-          DoseRecord(
-            medicineId: r['medicine_id'] as int,
-            scheduledAt: DateTime.parse(r['scheduled_at'] as String),
-            status: DoseStatus.values.byName(r['status'] as String),
-            dose: r['dose'] as int,
-            recordedAt: DateTime.fromMillisecondsSinceEpoch(
-              r['recorded_at'] as int,
-            ),
-          ),
-      ],
+      records: [for (final r in records) _record(r)],
       stock: {for (final r in stock) r['id'] as int: r['balance'] as int},
       snoozes: [
         for (final r in snoozes)
@@ -282,7 +296,12 @@ class Repository implements AppRepository {
     await _clearTables(t);
     final s = content.snapshot;
     for (final p in s.profiles) {
-      await t.insert('profiles', {'id': p.id, 'name': p.name, 'color': p.color});
+      await t.insert('profiles', {
+        'id': p.id,
+        'name': p.name,
+        'color': p.color,
+        'kind': p.kind.name,
+      });
     }
     for (final name in s.categories) {
       await t.insert('categories', {'name': name});
@@ -339,8 +358,8 @@ class Repository implements AppRepository {
   // Perfis
 
   @override
-  Future<int> addProfile(String name, int color) =>
-      _db.insert('profiles', {'name': name, 'color': color});
+  Future<int> addProfile(String name, int color, {ProfileKind kind = ProfileKind.person}) =>
+      _db.insert('profiles', {'name': name, 'color': color, 'kind': kind.name});
 
   @override
   Future<void> updateProfile(Profile profile) => _db.update(

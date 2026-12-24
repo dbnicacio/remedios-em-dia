@@ -14,6 +14,9 @@ class FakeStore extends ChangeNotifier implements AppStore {
   AlarmPermissions? permissions;
 
   @override
+  bool alarmsFailed = false;
+
+  @override
   DateTime get now => DateTime(2026, 12, 3, 9);
 
   @override

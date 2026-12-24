@@ -130,7 +130,7 @@ void main() {
     final cases = <String, String>{
       'texto que não é JSON': 'oi',
       'de outro app': '{"app":"outro","version":1}',
-      'versão mais nova': '{"app":"remedios-em-dia","version":2,"data":{}}',
+      'versão mais nova': '{"app":"remedios-em-dia","version":3,"data":{}}',
       'sem dados': '{"app":"remedios-em-dia","version":1,"exportedAt":"2026-12-01T14:00"}',
     };
     for (final e in cases.entries) {

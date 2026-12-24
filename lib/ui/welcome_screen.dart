@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../domain/models.dart';
+import '../domain/wording.dart';
 import '../state/app_store.dart';
 import 'transfer_flow.dart';
 import 'widgets.dart';
@@ -16,6 +17,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final _name = TextEditingController();
   String? _error;
   bool _saving = false;
+  ProfileKind _kind = ProfileKind.person;
 
   @override
   void dispose() {
@@ -30,7 +32,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return;
     }
     setState(() => _saving = true);
-    await guard(context, () => StoreScope.read(context).addProfile(name, 0));
+    await guard(context, () => StoreScope.read(context).addProfile(name, 0, kind: _kind));
     if (mounted) setState(() => _saving = false);
   }
 
@@ -63,9 +65,28 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Comece por uma pessoa. Depois você pode incluir o resto da '
-              'família.',
+              _kind.isPet
+                  ? 'Comece por um pet. Depois você pode incluir outros pets e pessoas.'
+                  : 'Comece por uma pessoa. Depois você pode incluir o resto da '
+                        'família e os pets.',
               style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (kind, label) in const [
+                  (ProfileKind.person, 'Pessoa'),
+                  (ProfileKind.pet, 'Pet'),
+                ])
+                  ChoiceChip(
+                    avatar: Icon(profileIcon(kind)),
+                    showCheckmark: false,
+                    label: Text(label),
+                    selected: _kind == kind,
+                    onSelected: (_) => setState(() => _kind = kind),
+                  ),
+              ],
             ),
             const SizedBox(height: 24),
             TextField(
@@ -111,7 +132,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             const SizedBox(height: 16),
             Text(
               'Este app ajuda a lembrar. Ele não indica remédios nem doses: siga sempre a '
-              'orientação do médico e faça consultas regulares.',
+              'orientação do ${_kind.isPet ? 'veterinário' : 'médico'} e faça consultas regulares.',
               style: theme.textTheme.bodySmall,
             ),
           ],

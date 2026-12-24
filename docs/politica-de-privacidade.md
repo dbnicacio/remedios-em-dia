@@ -1,6 +1,6 @@
 # Política de Privacidade — Remédios em Dia
 
-Última atualização: 2 de dezembro de 2026
+Última atualização: 24 de dezembro de 2026
 
 Esta política explica quais dados o app **Remédios em Dia** trata, onde ficam guardados e quais são os seus direitos. Ela foi escrita para cumprir a Lei Geral de Proteção de Dados (Lei 13.709/2018).
 
@@ -22,8 +22,8 @@ Contato para dúvidas sobre esta política: contato@nicacio.eng.br
 
 Tudo o que você digita ou escolhe no app, por exemplo:
 
-- **Pessoas:** nome, cor escolhida na tela e o vínculo com os remédios.
-- **Remédios:** nome, concentração, tipo, quantidade por dose, horários, datas de início e de término, dias da semana, finalidade, médico que receitou, instruções, categoria e estoque.
+- **Pessoas e pets:** nome, se é pessoa ou pet, cor escolhida na tela e o vínculo com os remédios.
+- **Remédios:** nome, concentração, tipo, quantidade por dose, horários, datas de início e de término, dias da semana, finalidade, médico ou veterinário que receitou, instruções, categoria e estoque.
 - **Doses:** o registro de cada dose tomada, pulada ou adiada.
 - **Receitas:** foto ou arquivo PDF da receita, se você anexar. É opcional.
 - **Configurações:** formato e som do alarme e tema do aparelho.
@@ -74,8 +74,8 @@ O app **não pede** acesso à internet, à galeria de fotos, aos contatos, à lo
 
 Até você apagar. Você pode:
 
-- excluir uma pessoa, um remédio ou uma receita;
-- usar **Ajustes → Seus dados → Apagar tudo**, que remove pessoas, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;
+- excluir uma pessoa, um pet, um remédio ou uma receita;
+- usar **Ajustes → Seus dados → Apagar tudo**, que remove pessoas, pets, remédios, histórico, receitas, categorias, configurações e a chave de cifragem;
 - desinstalar o app, o que remove os dados do aparelho.
 
 Os dados não ficam guardados em nenhum outro lugar além do seu celular e dos arquivos de exportação que você mesmo guardar.

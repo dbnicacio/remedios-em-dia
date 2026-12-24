@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'models.dart';
+import 'wording.dart';
 
 /// Abertura de um alarme pela notificação: a dose, uma prévia ou um aviso.
 class AlarmIntent {
@@ -56,6 +57,14 @@ const doseActions = [
   DoseAction('snooze', 'Adiar 10 min', DoseAnswer.snooze),
   DoseAction('skipped', 'Pular', DoseAnswer.skipped),
 ];
+
+/// Os mesmos botões, com o texto do tipo de perfil. Os ids não mudam.
+List<DoseAction> doseActionsFor(ProfileKind kind) => kind.isPet
+    ? [
+        for (final a in doseActions)
+          a.answer == DoseAnswer.taken ? DoseAction(a.id, kind.done, a.answer) : a,
+      ]
+    : doseActions;
 
 DoseAnswer? doseAnswerFor(String? actionId) {
   for (final a in doseActions) {

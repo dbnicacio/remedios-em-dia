@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/format.dart';
 import '../domain/models.dart';
+import '../domain/wording.dart';
 import '../domain/schedule.dart';
 import '../domain/treatment.dart';
 import '../state/app_store.dart';
@@ -131,7 +132,8 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           if (active.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'O app ajuda a lembrar, mas não substitui o médico. Não pare nem troque um '
+              'O app ajuda a lembrar, mas não substitui o médico'
+              '${store.data.profiles.hasPets ? ' nem o veterinário' : ''}. Não pare nem troque um '
               'remédio sem falar com quem receitou.',
               style: Theme.of(context).textTheme.bodySmall,
             ),

@@ -21,7 +21,7 @@ abstract interface class AppRepository {
   Future<void> resetAll();
 
   // Pessoas
-  Future<int> addProfile(String name, int color);
+  Future<int> addProfile(String name, int color, {ProfileKind kind = ProfileKind.person});
   Future<void> updateProfile(Profile profile);
   Future<void> deleteProfile(int id);
 
@@ -54,6 +54,9 @@ abstract interface class AppRepository {
     DoseStatus status, {
     DateTime? now,
   });
+  /// Doses registradas em [day], por mais antigo que seja. [load] só traz os
+  /// últimos dias.
+  Future<List<DoseRecord>> recordsOn(DateTime day);
   Future<void> undo(int medicineId, DateTime slot);
   Future<void> snooze(int profileId, DateTime slot, DateTime until);
 

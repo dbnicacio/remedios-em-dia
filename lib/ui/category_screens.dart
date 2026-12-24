@@ -8,14 +8,18 @@ import 'widgets.dart';
 
 /// Abre a escolha de categoria. Devolve o nome escolhido, '' para "Sem categoria",
 /// ou nulo se a pessoa voltou sem escolher.
-Future<String?> pickCategory(BuildContext context, {required String current}) =>
-    Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => CategoryPickerScreen(current: current)),
-    );
+Future<String?> pickCategory(
+  BuildContext context, {
+  required String current,
+  bool pet = false,
+}) => Navigator.of(context).push<String>(
+  MaterialPageRoute(builder: (_) => CategoryPickerScreen(current: current, pet: pet)),
+);
 
 class CategoryPickerScreen extends StatefulWidget {
-  const CategoryPickerScreen({super.key, required this.current});
+  const CategoryPickerScreen({super.key, required this.current, this.pet = false});
   final String current;
+  final bool pet;
 
   @override
   State<CategoryPickerScreen> createState() => _CategoryPickerScreenState();
@@ -53,8 +57,17 @@ class _CategoryPickerScreenState extends State<CategoryPickerScreen> {
     bool match(String c) => query.isEmpty || foldText(c).contains(query);
     final mine = [for (final c in store.data.categories) if (match(c)) c];
     final common = [for (final c in commonCategories) if (match(c)) c];
+    // Quem já criou uma categoria com o mesmo nome continua vendo só a sua.
+    final ownKeys = {for (final c in store.data.categories) foldText(c)};
+    final forPets = [
+      if (widget.pet)
+        for (final c in petCategories)
+          if (match(c) && !ownKeys.contains(foldText(c))) c,
+    ];
     final typed = cleanCategory(_search.text);
-    final canCreate = typed.isNotEmpty && categoryProblem(typed, store.data.categories) == null;
+    final canCreate =
+        typed.isNotEmpty &&
+        categoryProblem(typed, [...store.data.categories, if (widget.pet) ...petCategories]) == null;
 
     return Scaffold(
       appBar: AppBar(
@@ -100,6 +113,15 @@ class _CategoryPickerScreenState extends State<CategoryPickerScreen> {
                 onTap: () => Navigator.of(context).pop(c),
               ),
           ],
+          if (forPets.isNotEmpty) ...[
+            _Section(title: 'Para pets', theme: theme),
+            for (final c in forPets)
+              _Row(
+                label: c,
+                selected: c == widget.current,
+                onTap: () => Navigator.of(context).pop(c),
+              ),
+          ],
           if (common.isNotEmpty) ...[
             _Section(title: 'Comuns', theme: theme),
             for (final c in common)
@@ -109,7 +131,7 @@ class _CategoryPickerScreenState extends State<CategoryPickerScreen> {
                 onTap: () => Navigator.of(context).pop(c),
               ),
           ],
-          if (mine.isEmpty && common.isEmpty && !canCreate)
+          if (mine.isEmpty && forPets.isEmpty && common.isEmpty && !canCreate)
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Text(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../domain/format.dart';
 import '../domain/models.dart';
 import '../domain/schedule.dart';
+import '../domain/wording.dart';
 import '../state/app_store.dart';
 import 'medicine_form.dart';
 import 'history_screen.dart';
@@ -151,8 +152,11 @@ class _TodayScreenState extends State<TodayScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 24),
                 child: Text(
-                  'Se uma dose atrasou, siga a bula ou fale com o médico ou '
-                  'farmacêutico. Não tome em dobro por conta própria.',
+                  groups.any((g) => g.profile.kind.isPet)
+                      ? 'Se uma dose atrasou, siga a bula ou fale com o médico, o '
+                            'veterinário ou o farmacêutico. Não dobre a dose por conta própria.'
+                      : 'Se uma dose atrasou, siga a bula ou fale com o médico ou '
+                            'farmacêutico. Não tome em dobro por conta própria.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -184,6 +188,7 @@ class _DayStrip extends StatelessWidget {
     final skipped = entries
         .where((e) => e.$2.record?.status == DoseStatus.skipped)
         .length;
+    final done = doneParticiple(entries.map((e) => e.$1.kind));
     return Sheet(
       color: theme.colorScheme.surfaceContainer,
       child: Column(
@@ -200,8 +205,8 @@ class _DayStrip extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             taken == entries.length
-                ? 'Todas as doses tomadas'
-                : '$taken de ${plural(entries.length, 'dose tomada', 'doses tomadas')}'
+                ? 'Todas as doses ${done}s'
+                : '$taken de ${plural(entries.length, 'dose $done', 'doses ${done}s')}'
                       '${skipped > 0 ? ', ${plural(skipped, 'pulada', 'puladas')}' : ''}',
             style: theme.textTheme.titleLarge,
           ),
@@ -305,7 +310,7 @@ class _GroupView extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () =>
                         recordDoses(context, group, pending, DoseStatus.taken),
-                    child: Text('Tomei os ${pending.length}'),
+                    child: Text(group.profile.kind.doneAll(pending.length)),
                   ),
                 ),
             ],
@@ -331,7 +336,7 @@ class _DoseRow extends StatelessWidget {
     final future = dateOnly(entry.at).isAfter(dateOnly(store.now));
     final recorded = record == null
         ? null
-        : '${record.status == DoseStatus.taken ? 'Tomado' : 'Pulado'}'
+        : '${record.status == DoseStatus.taken ? group.profile.kind.recorded : 'Pulado'}'
               ', registrado '
               '${dateOnly(record.recordedAt) == dateOnly(entry.at) ? '' : 'em ${formatDayMonth(record.recordedAt)} '}'
               'às ${formatTime(record.recordedAt)}';
@@ -382,7 +387,7 @@ class _DoseRow extends StatelessWidget {
                 ),
                 if (record == null && !future)
                   Semantics(
-                    label: 'Tomei ${m.fullName}, ${formatTime(entry.at)}',
+                    label: '${group.profile.kind.done} ${m.fullName}, ${formatTime(entry.at)}',
                     button: true,
                     excludeSemantics: true,
                     onTap: () =>
@@ -391,7 +396,7 @@ class _DoseRow extends StatelessWidget {
                       onPressed: () => recordDoses(context, group, [
                         entry,
                       ], DoseStatus.taken),
-                      child: const Text('Tomei'),
+                      child: Text(group.profile.kind.done),
                     ),
                   ),
               ],
@@ -437,7 +442,7 @@ Future<bool> recordDoses(
       message:
           'Esta dose é às ${formatTime(group.at)}. Ainda faltam '
           '${formatDuration(early)}.',
-      action: 'Registrar como tomada',
+      action: 'Registrar como ${group.profile.kind.recordedDose}',
     );
     if (!ok || !context.mounted) return false;
   }
@@ -448,12 +453,12 @@ Future<bool> recordDoses(
     ], status),
   );
   if (saved && feedback && context.mounted) {
-    final verb = status == DoseStatus.taken ? 'tomad' : 'pulad';
+    final verb = status == DoseStatus.taken ? group.profile.kind.recordedDose : 'pulada';
     showMessage(
       context,
       entries.length == 1
-          ? '${entries.single.medicine.name}: dose ${verb}a'
-          : '${entries.length} doses ${verb}as',
+          ? '${entries.single.medicine.name}: dose $verb'
+          : '${entries.length} doses ${verb}s',
       action: 'Desfazer',
       onAction: () async {
         for (final e in entries) {

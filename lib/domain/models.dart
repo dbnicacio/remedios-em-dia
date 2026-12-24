@@ -53,8 +53,17 @@ class AppSettings {
 
 enum DoseStatus { taken, skipped }
 
+/// Quem toma o remédio. O tipo é escolhido no cadastro e não muda.
+enum ProfileKind { person, pet }
+
 class Profile {
-  const Profile({required this.id, required this.name, required this.color});
+  const Profile({
+    required this.id,
+    required this.name,
+    required this.color,
+    this.kind = ProfileKind.person,
+  });
+  final ProfileKind kind;
   final int id;
   final String name;
 

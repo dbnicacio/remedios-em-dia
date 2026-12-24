@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../domain/alarm_port.dart';
-import '../domain/format.dart';
+import '../domain/wording.dart';
 import '../domain/models.dart';
 import '../state/app_store.dart';
 import 'about_screen.dart';
@@ -69,8 +69,8 @@ class SettingsScreen extends StatelessWidget {
           group([
             _MenuRow(
               icon: Icons.people_outline,
-              title: 'Família',
-              subtitle: plural(store.data.profiles.length, 'pessoa', 'pessoas'),
+              title: store.data.profiles.hasPets ? 'Família e pets' : 'Família',
+              subtitle: describeProfiles(store.data.profiles),
               onTap: () => open(const FamilyScreen()),
             ),
             _MenuRow(

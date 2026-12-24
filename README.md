@@ -1,10 +1,10 @@
 # Remédios em Dia
 
-Aplicativo Android para famílias organizarem os horários dos remédios: alarmes na hora de cada dose, registro de doses (tomada, pulada ou adiada), aviso de compra antes de acabar o estoque, histórico, categorias, receitas anexadas e troca de celular por arquivo protegido por senha.
+Aplicativo Android para famílias organizarem os horários dos remédios das pessoas e dos pets: alarmes na hora de cada dose, registro de doses (tomada, pulada ou adiada), aviso de compra antes de acabar o estoque, histórico com busca por data, categorias, receitas anexadas e troca de celular por arquivo protegido por senha.
 
 **Os dados ficam só no celular.** O app não tem conta, não tem servidor e não pede acesso à internet. Veja a [política de privacidade](docs/politica-de-privacidade.md).
 
-> O app não indica remédio nem dose. Siga sempre a receita e a orientação do médico.
+> O app não indica remédio nem dose. Siga sempre a receita e a orientação do médico ou do veterinário.
 
 **[Baixar para Android](https://github.com/dbnicacio/remedios-em-dia/releases/latest/download/remedios-em-dia.apk)** · [Como instalar](https://dbnicacio.github.io/remedios-em-dia/manual/#instalar)
 
@@ -14,7 +14,7 @@ Aplicativo Android para famílias organizarem os horários dos remédios: alarme
 
 ## Status
 
-Versão 1.0.4, distribuída por [GitHub Releases](https://github.com/dbnicacio/remedios-em-dia/releases). Não está na Google Play. Testado no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
+Versão 1.1.0, distribuída por [GitHub Releases](https://github.com/dbnicacio/remedios-em-dia/releases). Não está na Google Play. A atualização da 1.0.4 para a 1.1.0 foi testada no emulador Android (Pixel 10 Pro) e em aparelho Samsung com Android 17.
 
 ## Como rodar
 

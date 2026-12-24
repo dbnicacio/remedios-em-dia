@@ -229,7 +229,11 @@ class PlannedAlarm {
     required this.body,
     required this.payload,
     this.timeout,
+    this.profileKind = ProfileKind.person,
   });
+
+  /// De quem é a dose, para os botões da notificação.
+  final ProfileKind profileKind;
 
   /// Identidade estável, convertida em um ID numérico pelo banco.
   final String key;
@@ -379,10 +383,13 @@ List<PlannedAlarm> planAlarms(Snapshot s, DateTime now) {
           payload: jsonEncode({
             ...payload,
             'at': at.millisecondsSinceEpoch,
+            // Só para pet, para o alarme de pessoa continuar idêntico ao de antes.
+            if (group.profile.kind == ProfileKind.pet) 'pet': true,
             'x': timeout?.inMinutes ?? 0,
             'cfg': '${s.settings.format.name}-${s.settings.sound.name}',
           }),
           timeout: timeout,
+          profileKind: group.profile.kind,
         ),
       );
     }

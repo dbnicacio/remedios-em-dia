@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../domain/backup_result.dart';
 import '../domain/format.dart';
+import '../domain/wording.dart';
 import '../domain/receipt_rules.dart';
 import '../domain/usecases/backup_usecases.dart';
 import '../state/app_store.dart';
@@ -134,7 +135,7 @@ String _summary(BackupContent c) {
       ? ''
       : '${plural(c.receipts.length, 'receita', 'receitas')}, ';
   return 'Arquivo de ${br(c.exportedAt.substring(0, 10))}, às ${c.exportedAt.substring(11)}: '
-      '${plural(s.profiles.length, 'pessoa', 'pessoas')}, '
+      '${describeProfiles(s.profiles)}, '
       '${plural(s.medicines.length, 'remédio', 'remédios')}, '
       '$receipts'
       '${plural(history, 'dose registrada', 'doses registradas')}.\n\n'
@@ -177,9 +178,10 @@ Future<void> _afterImport(BuildContext context, BackupContent content) => showDi
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Doses tomadas depois de ${br(content.exportedAt.substring(0, 10))}, às '
-          '${content.exportedAt.substring(11)}, não estão no arquivo. Confira no celular '
-          'antigo e não tome de novo.',
+          'Doses ${content.snapshot.profiles.hasPets ? 'registradas' : 'tomadas'} depois de '
+          '${br(content.exportedAt.substring(0, 10))}, às ${content.exportedAt.substring(11)}, '
+          'não estão no arquivo. Confira no celular antigo e não '
+          '${content.snapshot.profiles.hasPets ? 'repita a dose' : 'tome de novo'}.',
         ),
         const SizedBox(height: 12),
         const Text('Desligue os alarmes do celular antigo, para não tocarem nos dois.'),
