@@ -64,6 +64,11 @@ Future<String> encodeBackup(
       'end': v.endDate == null ? '' : isoDay(v.endDate!),
       'category': m.category,
       'archived': m.archived,
+      // Sem estes campos, o remédio chegaria diário e ativo no celular novo.
+      'kind': v.kind.name,
+      'weekdays': v.weekdays.toList()..sort(),
+      'every': v.everyDays,
+      'paused': v.paused,
     });
   }
 
@@ -103,7 +108,9 @@ Future<String> encodeBackup(
 
   final nextId = s.medicines.fold<int>(0, (a, m) => m.id > a ? m.id : a) + 1;
   final data = <String, Object?>{
-    'people': [for (final p in s.profiles) {'id': p.id, 'name': p.name}],
+    'people': [
+      for (final p in s.profiles) {'id': p.id, 'name': p.name, 'color': p.color},
+    ],
     'categories': s.categories,
     'meds': meds,
     'records': records,
@@ -179,7 +186,8 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
     for (final p in _list(data['people'], 100)) Profile(
       id: _int(_object(p)['id'], 0),
       name: _str(p['name'], 40, min: 1),
-      color: 0,
+      // Arquivos antigos e do protótipo não têm cor.
+      color: p['color'] == null ? 0 : _int(p['color'], 0),
     ),
   ];
   final personIds = {for (final p in people) p.id};
@@ -211,6 +219,8 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
     final times = _timesOf(m['times']);
     if (times.isEmpty) throw const BackupFailure(_damaged);
     final unit = _unit(m['unit']);
+    // Arquivos antigos e do protótipo não têm repetição: são diários.
+    final kind = _repeatKind(m['kind']);
     medicines.add(Medicine(
       id: id,
       profileId: owner,
@@ -234,6 +244,10 @@ BackupContent _build(Map<String, dynamic> file, {required bool encrypted}) {
         startDate: start,
         endDate: end,
         dose: _int(m['dose'], 1),
+        kind: kind,
+        weekdays: kind == RepeatKind.weekdays ? _weekdaysOf(m['weekdays']) : const {},
+        everyDays: kind == RepeatKind.interval ? _int(m['every'], 1, 365) : 1,
+        paused: _flag(m['paused']),
       ),
     ];
     // As versões 1.0.x exportavam saldo negativo; aceitar e zerar.
@@ -456,6 +470,19 @@ List<int> _timesOf(Object? v) {
   if (v is! List || v.length > 1440) throw const BackupFailure(_damaged);
   final minutes = {for (final t in v) _minutes(t is String ? t : '')}.toList()..sort();
   return minutes;
+}
+
+RepeatKind _repeatKind(Object? v) {
+  if (v == null) return RepeatKind.daily;
+  for (final k in RepeatKind.values) {
+    if (k.name == v) return k;
+  }
+  throw const BackupFailure(_damaged);
+}
+
+Set<int> _weekdaysOf(Object? v) {
+  if (v is! List || v.isEmpty || v.length > 7) throw const BackupFailure(_damaged);
+  return {for (final d in v) _int(d, 1, 7)};
 }
 
 List<Map<String, dynamic>> _list(Object? v, int max) {

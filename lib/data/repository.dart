@@ -691,6 +691,3 @@ class Repository implements AppRepository {
     );
   }
 }
-
-/// Dias anteriores que podem ser consultados e corrigidos na tela Hoje.
-const historyDays = 30;

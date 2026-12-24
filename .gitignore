@@ -46,3 +46,6 @@ app.*.map.json
 
 # Saída de build do Gradle (inclui relatórios)
 android/build/
+
+# Grafo do graphify (gerado localmente)
+graphify-out/
